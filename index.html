@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Jelajah Rel Jawa 3D — Simulasi & Petualangan Kereta Api</title>
+<title>Jelajah Rel Jawa 3D+ — Simulasi & Petualangan Kereta Api</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#0b2a4a;color:#fff;overflow-x:hidden}
 #wrap{max-width:1100px;margin:auto;padding:8px}h1{margin:4px 0;font-size:clamp(24px,5vw,44px);text-align:center;text-shadow:2px 3px #0008}
@@ -14,7 +14,9 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:800;font-size:1
 button:active{transform:scale(.96)}#start{width:100%;font-size:22px;background:#06d6a0;color:#fff}
 #hud{display:none;gap:8px;flex-wrap:wrap;margin:8px 0}.chip{background:#0009;padding:8px 11px;border-radius:20px;font-weight:700}
 #controls{display:none;gap:10px;margin:10px 0}#controls button{flex:1;font-size:20px;padding:18px 8px}
-#brake{background:#ef476f;color:#fff}#gas{background:#06d6a0;color:#fff}#horn{background:#118ab2;color:#fff}#cam{background:#7209b7;color:#fff}
+#brake{background:#ef476f;color:#fff}#gas{background:#06d6a0;color:#fff}#horn{background:#118ab2;color:#fff}#cam{background:#7209b7;color:#fff}#fx{background:#f3722c;color:#fff}
+#rotate{display:none;position:fixed;inset:0;z-index:99;background:#0b2a4a;color:#fff;text-align:center;padding:18vh 24px;font-size:26px;font-weight:900;line-height:1.5}
+@media (orientation:portrait) and (max-width:900px){#rotate{display:block}#wrap{display:none}}
 #map{position:relative;height:150px;background:linear-gradient(#bde0fe,#fefae0);border-radius:14px;overflow:hidden;color:#123}
 .dot{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:11px;font-weight:800;width:76px}.dot i{display:block;width:16px;height:16px;margin:auto;background:#e63946;border:3px solid #fff;border-radius:50%}
 .dot.done i{background:#06d6a0}.dot.now i{background:#ffb703;box-shadow:0 0 0 6px #ffb70366}
@@ -24,10 +26,11 @@ button:active{transform:scale(.96)}#start{width:100%;font-size:22px;background:#
 #apk{display:block;text-align:center;background:#06d6a0;color:#fff;text-decoration:none;font-weight:900;padding:14px;border-radius:14px;margin:12px 0}
 label{font-weight:700}.locked{opacity:.55}
 </style></head><body><div id="wrap">
-<h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D + suara kereta api 🚂! Simulasi & petualangan kereta api lintas Pulau Jawa — kereta detail, laju kencang, atur gas, rem, sinyal, berhenti tepat di peron!</div>
+<div id="rotate">📱↔️<br>Putar HP jadi LANDSCAPE (horizontal) ya bos!<br><small>Game ini khusus layar horizontal biar keretanya lega 🚂</small></div>
+<h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D+efek 🌅 siang–senja–malam, hujan & kabut, orang-orang di pinggir rel + suara kereta api 🚂! Khusus HP landscape — atur gas, rem, sinyal, berhenti tepat di peron!</div>
 <canvas id="game" width="960" height="540"></canvas>
 <div id="hud"></div><div id="msg">Pilih karakter & kereta, lalu berangkat!</div>
-<div id="controls"><button id="brake">🛑 REM<br><small>↓ / S</small></button><button id="horn">📯 KLAKSON<br><small>Spasi</small></button><button id="cam">🎥 KAMERA<br><small>C</small></button><button id="gas">⚡ GAS<br><small>↑ / W</small></button></div>
+<div id="controls"><button id="brake">🛑 REM<br><small>↓ / S</small></button><button id="horn">📯 KLAKSON<br><small>Spasi</small></button><button id="cam">🎥 KAMERA<br><small>C</small></button><button id="fx">🌦️ CUACA<br><small>T</small></button><button id="gas">⚡ GAS<br><small>↑ / W</small></button></div>
 <div id="celebrate"><img id="celImg"><h2 id="celText"></h2><button id="nextBtn">Lanjut Stasiun Berikutnya ▶</button></div>
 <div class="panel"><h2>👨‍👩‍👦‍👦 Pilih Karakter</h2><div class="grid" id="chars"></div>
 <p><label><input type="checkbox" id="multi"> Multiplayer lokal: ganti pemain tiap stasiun</label> &nbsp; <label><input type="checkbox" id="sound" checked> Suara kereta api 🚂 (tek-tek rel, klakson, rem)</label></p></div>
@@ -147,12 +150,19 @@ function startTrainSounds(){clearInterval(trainTimer);if(!audio)return;
    while(nextBellTime<t+.16){crossingBell(nextBellTime);nextBellTime+=.55}}
  },40)}
 function horn(){ensureAudio();[311,370,466].forEach(f=>tone(f,.7,'sawtooth',.055));if(S&&S.pos>1180&&S.pos<1450&&!S.horned){S.horned=true;S.score+=150;$('msg').textContent='📯 Klakson perlintasan tepat! +150'}}
+const WEATHERS=['cerah','berawan','hujan','cerah','kabut','hujan','berawan','cerah','hujan','kabut','cerah'];
+const LEGCLOCK=[6.4,9.2,12.1,15.4,17.35,18.6,20.2,5.3,10.6,16.8,19.4];
+const WICON={cerah:'☀️ Cerah',berawan:'⛅ Berawan',hujan:'🌧️ Hujan',kabut:'🌫️ Kabut'};
+function clockLabel(h){let hh=Math.floor(h)%24,mm=Math.floor((h%1)*60);return String(hh).padStart(2,'0')+'.'+String(mm).padStart(2,'0')}
+function phaseLabel(h){return h<5?'🌙 Malam':h<7?'🌅 Fajar':h<11?'🌤️ Pagi':h<15?'☀️ Siang':h<17.5?'🌤️ Sore':h<18.8?'🌇 Senja':'🌙 Malam'}
+function cycleWeather(){if(!S)return;let i=WEATHERS.indexOf(S.weather);S.weather=['cerah','berawan','hujan','kabut'][( ['cerah','berawan','hujan','kabut'].indexOf(S.weather)+1)%4];S.rain=S.weather=='hujan';$('msg').textContent='🌦️ Cuaca: '+WICON[S.weather]+' • '+phaseLabel(S.clock)+' '+clockLabel(S.clock)}
 function startLeg(){
+ try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}
  ensureAudio();if(audio&&audio.state=='suspended')audio.resume();
  let from=STATIONS[leg],to=STATIONS[leg+1];if(!to){$('msg').textContent='🏆 Seluruh Jawa selesai! Total poin '+total;return}
- S={pos:0,speed:0,throttle:0,comfort:100,energy:100,score:0,tickets:0,time:0,target:78,done:false,horned:false,rain:leg%3==2,signal:leg%2?'yellow':'green',collected:new Set(),from,to};
+ let weather=WEATHERS[leg%WEATHERS.length];S={pos:0,speed:0,throttle:0,comfort:100,energy:100,score:0,tickets:0,time:0,target:78,done:false,horned:false,weather,rain:weather=='hujan',clock:LEGCLOCK[leg%LEGCLOCK.length],signal:leg%2?'yellow':'green',collected:new Set(),from,to};
  $('hud').style.display='flex';$('controls').style.display='flex';$('celebrate').style.display='none';
- $('msg').textContent=`${CHARS[selChar].name} berangkat: ${from.name} → ${to.name} • Dengarkan tek-tek relnya!`;
+ $('msg').textContent=`${CHARS[selChar].name} berangkat: ${from.name} → ${to.name} • ${phaseLabel(S.clock)} ${clockLabel(S.clock)} • ${WICON[S.weather]}`;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function finish(overshoot){
@@ -171,7 +181,7 @@ function step(dt){
  if(!S||S.done)return;let c=CHARS[selChar],t=TRAINS[selTrain];
  if(keys.gas)S.throttle=Math.min(8,S.throttle+dt*4.2);if(keys.brake)S.throttle=Math.max(-3,S.throttle-dt*5);
  let max=t.speed,acc=(S.throttle>0?S.throttle/8*t.acc/6.2*c.acc:S.throttle*8.5*c.brake);
- S.speed=Math.max(0,Math.min(max,S.speed+(acc-S.speed*.018-(S.rain?1.2:0))*dt));
+ S.clock=(S.clock+dt*.011)%24;S.speed=Math.max(0,Math.min(max,S.speed+(acc-S.speed*.018-(S.rain?1.2:S.weather=='kabut'?.6:0))*dt));
  S.pos+=S.speed/3.6*dt*4.4;S.time+=dt;S.energy=Math.max(0,S.energy-Math.abs(S.throttle)*dt*.55/c.eff*(100/t.eff));
  let lim=Math.min(limitAt(S.pos),S.signal=='red'&&S.pos>1750&&S.pos<2050?30:999);
  if(S.speed>lim+8){S.comfort=Math.max(0,S.comfort-dt*7/c.comfort);if(Math.random()<dt*2)$('msg').textContent='⚠️ Terlalu kencang! Batas '+lim+' km/j — penumpang goyang!'}
@@ -179,7 +189,7 @@ function step(dt){
  [450,950,1400,2000,2450].forEach((p,i)=>{if(S.pos>p&&!S.collected.has(i)){S.collected.add(i);S.tickets++;S.score+=100*c.ticket;ticketClick();$('msg').textContent='🎫 Tiket terkumpul! +'+(100*c.ticket)}});
  if(S.pos>2850&&S.speed<1)finish(false);
  if(S.pos>3150)finish(true);
- $('hud').innerHTML=[`👤 ${c.name}`,`🚉 ${S.from.name} → ${S.to.name}`,`🏎️ ${Math.round(S.speed)} km/j`,`🎚️ Throttle ${S.throttle.toFixed(1)}`,`📏 ${Math.max(0,Math.round(2850-S.pos))} m lagi`,`😊 ${Math.round(S.comfort)}%`,`🔋 ${Math.round(S.energy)}%`,`🎫 ${S.tickets}`,`⏱️ ${Math.round(S.time)}/${S.target}s`,`⭐ ${S.score}`].map(x=>`<span class="chip">${x}</span>`).join('');
+ $('hud').innerHTML=[`👤 ${c.name}`,`🚉 ${S.from.name} → ${S.to.name}`,`🏎️ ${Math.round(S.speed)} km/j`,`🎚️ Throttle ${S.throttle.toFixed(1)}`,`📏 ${Math.max(0,Math.round(2850-S.pos))} m lagi`,`😊 ${Math.round(S.comfort)}%`,`🔋 ${Math.round(S.energy)}%`,`🎫 ${S.tickets}`,`⏱️ ${Math.round(S.time)}/${S.target}s`,`${phaseLabel(S.clock)} ${clockLabel(S.clock)}`,`${WICON[S.weather]}`,`⭐ ${S.score}`].map(x=>`<span class="chip">${x}</span>`).join('');
 }
 let camMode=0;const CAMNAMES=['🎥 Kamera 3D: Kejar ¾','🎥 Kamera 3D: Belakang','🎥 Kamera 3D: Kabin Masinis'];
 function shade(hex,f){let n=parseInt(hex.slice(1),16),r=Math.min(255,((n>>16)&255)*f),g=Math.min(255,((n>>8)&255)*f),b=Math.min(255,(n&255)*f);return `rgb(${r|0},${g|0},${b|0})`}
@@ -195,10 +205,26 @@ function draw(){
  let quad=(x1,x2,y,z1,z2,fill)=>poly([P(x1,y,z1),P(x2,y,z1),P(x2,y,z2),P(x1,y,z2)],fill);
  ctx.save();
  if(speed>3)ctx.translate((Math.random()-.5)*speed/45,(Math.random()-.5)*speed/60);
- // sky
- let sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,S&&S.rain?'#54626f':'#4db8e8');sky.addColorStop(.42,S&&S.rain?'#93a5b1':'#bfe9f7');sky.addColorStop(.46,'#fef3c7');sky.addColorStop(1,'#86c860');ctx.fillStyle=sky;ctx.fillRect(-10,-10,980,560);
- ctx.fillStyle='#fffdf0';ctx.beginPath();ctx.arc(845,66,34,0,7);ctx.fill();ctx.fillStyle='#ffffffcc';
- for(let i=0;i<7;i++){let x=((i*210-pos*.25)%1250+1250)%1250-140;ctx.beginPath();ctx.ellipse(x,52+(i%3)*30,62,17,0,0,7);ctx.ellipse(x+42,60+(i%3)*30,44,13,0,0,7);ctx.fill()}
+ // ===== 3D+EFEK: waktu, cuaca, siang-senja-malam =====
+ let clock=S?S.clock:(17.2+(now/90000)%7)%24,weather=S?S.weather:'cerah';
+ let sunA=(clock-6)/12*Math.PI,sunElev=Math.sin(sunA); // >0 siang, <0 malam
+ let dayF=Math.max(0,Math.min(1,(sunElev+.12)/.55)),duskF=Math.max(0,1-Math.abs(sunElev)/.34)*(clock>12||clock<7?1:0),nightF=1-dayF;
+ let mix=(a,b,f)=>{let A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);return `rgb(${((A>>16)+(((B>>16)-(A>>16))*f))|0},${(((A>>8)&255)+((((B>>8)&255)-((A>>8)&255))*f))|0},${((A&255)+(((B&255)-(A&255))*f))|0})`};
+ let skyTop=mix('#060b26',weather=='hujan'?'#46545f':weather=='kabut'?'#8fa5ad':'#2f9be8',dayF),skyMid=mix('#101a3d',weather=='hujan'?'#7d8f9b':'#aee3f7',dayF),skyLow=mix('#1b2450','#fef3c7',dayF);
+ if(duskF>0){skyTop=mix(skyTop.startsWith('#')?skyTop:'#3b2f63','#5b3a7a',duskF*.55);skyMid='#'+'';skyMid=mix('#e8793e','#f7a54b',duskF);skyLow=mix('#ffd166','#ff8c42',duskF)}
+ let sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,skyTop);sky.addColorStop(.4,skyMid);sky.addColorStop(.46,skyLow);sky.addColorStop(1,mix('#14301f','#86c860',dayF));ctx.fillStyle=sky;ctx.fillRect(-10,-10,980,560);
+ // bintang saat malam
+ if(nightF>.25){for(let i=0;i<110;i++){let sx=hash(i*3.1)*960,sy=hash(i*7.7)*225;ctx.fillStyle=`rgba(255,255,255,${nightF*(.35+hash(i)*.65)*(0.7+0.3*Math.sin(now/500+i))})`;ctx.fillRect(sx,sy,hash(i*9)>.85?3:2,2)}}
+ // matahari melengkung + bulan
+ let sunX=90+((clock-6)/12)*780,sunY=horizon-30-sunElev*185;
+ if(sunElev>-.18&&weather!='hujan'){let sg=ctx.createRadialGradient(sunX,sunY,4,sunX,sunY,95);sg.addColorStop(0,duskF>.3?'#ffb703ee':'#fff7ae');sg.addColorStop(.35,duskF>.3?'#fb850088':'#ffec8b55');sg.addColorStop(1,'#ffec8b00');ctx.fillStyle=sg;ctx.beginPath();ctx.arc(sunX,sunY,95,0,7);ctx.fill();ctx.fillStyle=duskF>.3?'#ff9e2c':'#fff3a6';ctx.beginPath();ctx.arc(sunX,sunY,duskF>.3?38:30,0,7);ctx.fill()}
+ if(nightF>.35){let mx=820,my=64;let mg=ctx.createRadialGradient(mx,my,4,mx,my,70);mg.addColorStop(0,'#e8ecffcc');mg.addColorStop(1,'#e8ecff00');ctx.fillStyle=mg;ctx.beginPath();ctx.arc(mx,my,70,0,7);ctx.fill();ctx.fillStyle='#eef1ff';ctx.beginPath();ctx.arc(mx,my,25,0,7);ctx.fill();ctx.fillStyle='#c9d2ea';ctx.beginPath();ctx.arc(mx-8,my-5,5,0,7);ctx.arc(mx+9,my+8,4,0,7);ctx.fill()}
+ // awan (lebih banyak & gelap saat hujan/berawan, kemerahan saat senja)
+ let nCloud=weather=='cerah'?5:weather=='berawan'?10:13;
+ ctx.fillStyle=weather=='hujan'?`rgba(70,82,94,${.55+dayF*.35})`:duskF>.3?'rgba(255,170,140,.82)':`rgba(255,255,255,${.35+dayF*.5})`;
+ for(let i=0;i<nCloud;i++){let x=((i*210-pos*.25-now/(weather=='hujan'?90:400))%1250+1250)%1250-140,y=44+(i%3)*32;ctx.beginPath();ctx.ellipse(x,y,66,18,0,0,7);ctx.ellipse(x+44,y+8,46,14,0,0,7);ctx.ellipse(x-40,y+9,42,13,0,0,7);ctx.fill()}
+ // burung sore/pagi, kunang-kunang malam di sawah
+ if(dayF>.45&&weather=='cerah'){ctx.strokeStyle='#23405acc';ctx.lineWidth=2.4;for(let i=0;i<6;i++){let bx=((i*190+now/28)%1150)-90,by=70+(i%3)*36+Math.sin(now/300+i)*6,w=9+Math.sin(now/140+i*2)*4;ctx.beginPath();ctx.moveTo(bx-w,by);ctx.quadraticCurveTo(bx-w/2,by-6,bx,by);ctx.quadraticCurveTo(bx+w/2,by-6,bx+w,by);ctx.stroke()}}
  // distant scenery (parallax)
  let bend=Math.sin(pos*.0016)*70;
  if(scene=='mountain'||scene=='field'){for(let i=0;i<6;i++){let x=i*205-120-bend*(.4+i*.08),h=120+hash(i+7)*110;ctx.fillStyle=i%2?'#4e7d68':'#63917a';ctx.beginPath();ctx.moveTo(x,horizon+4);ctx.lineTo(x+130,horizon-h);ctx.lineTo(x+270,horizon+4);ctx.fill();ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.moveTo(x+112,horizon-h+26);ctx.lineTo(x+130,horizon-h);ctx.lineTo(x+150,horizon-h+26);ctx.lineTo(x+138,horizon-h+18);ctx.lineTo(x+128,horizon-h+28);ctx.fill()}}
@@ -226,6 +252,44 @@ function draw(){
   obj(z2,zz=>{let a=P(tx,0,zz),s=a[2];if(scene=='city'&&h1>.45){let bh=5+h1*9;poly([P(tx-2.4,0,zz),P(tx+2.4,0,zz),P(tx+2.4,bh,zz),P(tx-2.4,bh,zz)],['#b08968','#8d99ae','#e0aa6e','#7fb3d5'][idx2%4]);poly([P(tx-2.4,bh,zz),P(tx+2.4,bh,zz),P(tx+1.6,bh,zz+5),P(tx-3.2,bh,zz+5)],'#6b4f35');ctx.fillStyle='#fff3b0';for(let j=0;j<6;j++)ctx.fillRect(a[0]-s*1.6+(j%3)*s*1.3,a[1]-s*(bh-1.6-((j/3)|0)*2.2),s*.7,s*.9)}
    else{ctx.fillStyle='#6b4a2b';ctx.fillRect(a[0]-s*.14,a[1]-s*1.7,s*.28,s*1.7);ctx.fillStyle=h1>.5?'#2e7d32':'#43a047';ctx.beginPath();ctx.arc(a[0],a[1]-s*2.6,s*1.55,0,7);ctx.arc(a[0]-s*1.05,a[1]-s*1.95,s*1.0,0,7);ctx.arc(a[0]+s*1.05,a[1]-s*1.95,s*1.0,0,7);ctx.fill();ctx.fillStyle='#66bb6a';ctx.beginPath();ctx.arc(a[0]-s*.45,a[1]-s*3.0,s*.75,0,7);ctx.fill()}});
  }
+
+ // ===== ORANG-ORANG DI PINGGIR REL + warung, petani, anak melambai =====
+ let person=(x,z,o={})=>{if(z<2||z>240)return;let a=P(x,0,z),s=a[2];if(s<.7)return;let h=(o.kid?1.05:1.68)*s,bob=o.walk?Math.abs(Math.sin(now/180+(o.ph||0)))*.07*s:0;
+  ctx.fillStyle='#00000033';ctx.beginPath();ctx.ellipse(a[0],a[1],s*.42,s*.1,0,0,7);ctx.fill();
+  let hipY=a[1]-h*.48-bob,shY=a[1]-h*.82-bob;
+  ctx.strokeStyle=o.pants||'#334155';ctx.lineWidth=Math.max(1.4,s*.17);ctx.lineCap='round';
+  let step=o.walk?Math.sin(now/180+(o.ph||0))*s*.3:0;
+  ctx.beginPath();ctx.moveTo(a[0],hipY);ctx.lineTo(a[0]-s*.16+step,a[1]);ctx.moveTo(a[0],hipY);ctx.lineTo(a[0]+s*.16-step,a[1]);ctx.stroke();
+  ctx.strokeStyle=o.shirt||'#ef476f';ctx.lineWidth=Math.max(2,s*.34);ctx.beginPath();ctx.moveTo(a[0],hipY);ctx.lineTo(a[0],shY);ctx.stroke();
+  ctx.lineWidth=Math.max(1.3,s*.14);
+  if(o.wave){let wa=Math.sin(now/160+(o.ph||0))*.55;ctx.beginPath();ctx.moveTo(a[0],shY+s*.08);ctx.lineTo(a[0]+s*.42,shY-s*.42+wa*s*.22);ctx.stroke();ctx.beginPath();ctx.moveTo(a[0],shY+s*.08);ctx.lineTo(a[0]-s*.34,hipY+s*.05);ctx.stroke()}
+  else if(o.bent){ctx.beginPath();ctx.moveTo(a[0],shY+s*.05);ctx.lineTo(a[0]+s*.4,hipY+s*.28);ctx.stroke()}
+  else{let sw=o.walk?Math.sin(now/180+(o.ph||0))*s*.22:0;ctx.beginPath();ctx.moveTo(a[0],shY+s*.08);ctx.lineTo(a[0]-s*.34,hipY+sw);ctx.moveTo(a[0],shY+s*.08);ctx.lineTo(a[0]+s*.34,hipY-sw);ctx.stroke()}
+  let hy=o.bent?shY+s*.22:shY-s*.24;ctx.fillStyle=o.skin||'#c98a5e';ctx.beginPath();ctx.arc(a[0]+(o.bent?s*.2:0),hy,s*.21,0,7);ctx.fill();
+  if(o.hat){ctx.fillStyle=o.hat;ctx.beginPath();ctx.ellipse(a[0]+(o.bent?s*.2:0),hy-s*.12,s*.42,s*.1,0,0,7);ctx.fill()}
+  else if(o.hijab){ctx.fillStyle=o.hijab;ctx.beginPath();ctx.arc(a[0],hy+s*.03,s*.27,Math.PI*.95,Math.PI*2.05);ctx.fill();ctx.fillRect(a[0]-s*.27,hy,s*.54,s*.34)}
+  else{ctx.fillStyle='#1f2937';ctx.beginPath();ctx.arc(a[0],hy-s*.05,s*.21,Math.PI,0);ctx.fill()}};
+ let warung=(x,z,idx)=>{if(z<3||z>240)return;let a=P(x,0,z),s=a[2];if(s<.8)return;
+  poly([P(x-2.6,0,z),P(x+2.6,0,z),P(x+2.6,2.5,z),P(x-2.6,2.5,z)],['#f6d8a8','#bfe3dd','#f9c6c6','#dbeafe'][idx%4]);
+  poly([P(x-3,2.5,z-1),P(x+3,2.5,z-1),P(x+2.2,3.5,z+2.4),P(x-2.2,3.5,z+2.4)],'#8a4b2a');
+  poly([P(x-2.6,.9,z-.05),P(x+2.6,.9,z-.05),P(x+2.6,1.15,z-.05),P(x-2.6,1.15,z-.05)],'#6b4a2b');
+  if(nightF>.3){let lg=ctx.createRadialGradient(a[0],a[1]-s*2.1,2,a[0],a[1]-s*2.1,s*3.2);lg.addColorStop(0,'#ffd166bb');lg.addColorStop(1,'#ffd16600');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(a[0],a[1]-s*2.1,s*3.2,0,7);ctx.fill()}
+  ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(8,s*.52)}px Arial`;ctx.textAlign='center';ctx.fillText(['WARUNG KOPI','WARTEG','ES TEH','BAKSO'][idx%4],a[0],a[1]-s*2.72);
+  person(x-1.3,z-1.6,{shirt:'#118ab2',hijab:'#7dd3fc'});person(x+.4,z-1.9,{shirt:'#f59e0b'});person(x+1.7,z-1.5,{shirt:'#06d6a0',kid:true,wave:true,ph:idx})};
+ // kelompok berkala sepanjang jalur (deterministik mengikuti pos)
+ for(let k=10;k>=0;k--){let idx=Math.floor(pos/95)+k,z=idx*95-pos+18,h=hash(idx*2.3);
+  if(idx%3==0)warung(h>.5?-13.5:15.5,z,idx);
+  else if(scene=='field'||scene=='mountain'){ // petani di sawah + anak melambai
+   person(-11-h*5,z,{shirt:'#3b82f6',pants:'#475569',hat:'#e7c46a',bent:true});person(-13-h*4,z+5,{shirt:'#ef476f',hat:'#e7c46a',bent:true});
+   person(11.5,z+9,{shirt:'#ffd166',kid:true,wave:true,ph:idx});person(12.6,z+10.5,{shirt:'#06d6a0',kid:true,wave:true,ph:idx+2})}
+  else{ // warga jalan santai / menunggu, sebagian melambai ke kereta
+   person(-8.6,z,{shirt:['#ef476f','#118ab2','#f59e0b','#7209b7'][idx%4],walk:true,ph:idx});
+   person(-9.7,z+2.2,{shirt:'#f8fafc',hijab:'#f9a8d4',walk:true,ph:idx+1});
+   person(11.8,z+7,{shirt:'#06d6a0',wave:true,ph:idx});person(13,z+8.4,{shirt:'#ffd166',kid:true,wave:true,ph:idx+3})}}
+ // lampu jalan pinggir rel menyala senja/malam
+ if(nightF>.18||duskF>.25){for(let k=8;k>=0;k--){let idx=Math.floor(pos/42)+k,z=idx*42-pos+8;if(z<2||z>240)continue;let lx=idx%2?-6.4:9.6,a=P(lx,0,z),b=P(lx,4.6,z);ctx.strokeStyle='#26313d';ctx.lineWidth=Math.max(1,a[2]*.12);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();let lg=ctx.createRadialGradient(b[0],b[1],1,b[0],b[1],a[2]*2.6);lg.addColorStop(0,'#ffe9a3dd');lg.addColorStop(1,'#ffe9a300');ctx.fillStyle=lg;ctx.beginPath();ctx.arc(b[0],b[1],a[2]*2.6,0,7);ctx.fill();ctx.fillStyle='#fff3b0';ctx.beginPath();ctx.arc(b[0],b[1],Math.max(2,a[2]*.22),0,7);ctx.fill()}}
+ // kunang-kunang malam
+ if(nightF>.5&&(scene=='field'||scene=='mountain'))for(let i=0;i<26;i++){let fx=(hash(i*5.3)*900+Math.sin(now/700+i)*24+960)%960,fy=330+hash(i*8.1)*150+Math.cos(now/560+i)*10;ctx.fillStyle=`rgba(190,255,140,${.35+.55*Math.abs(Math.sin(now/430+i*1.7))})`;ctx.beginPath();ctx.arc(fx,fy,2.4,0,7);ctx.fill()}
  // station destination in 3D
  if(S){let dz=2850-pos;
   if(dz<270&&dz>-60){let z1=Math.max(1,dz-46),z2=dz+34;
@@ -244,7 +308,9 @@ function draw(){
   }
   let sigz=1900-pos;if(sigz>1&&sigz<240){let a=P(-3.2,0,sigz),b=P(-3.2,4.6,sigz);ctx.strokeStyle='#222';ctx.lineWidth=Math.max(2,a[2]*.16);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.fillStyle='#111';ctx.fillRect(b[0]-a[2]*.42,b[1]-a[2]*.5,a[2]*.84,a[2]*1.5);ctx.fillStyle=S.signal=='red'?'#ff2d2d':'#3a3a3a';ctx.beginPath();ctx.arc(b[0],b[1]-a[2]*.12,a[2]*.3,0,7);ctx.fill();ctx.fillStyle=S.signal=='red'?'#3a3a3a':'#ffd60a';ctx.beginPath();ctx.arc(b[0],b[1]+a[2]*.62,a[2]*.3,0,7);ctx.fill()}
   let cz=1320-pos;if(cz>1&&cz<240){for(let sx of[-4.4,8.2]){let a=P(sx,0,cz);ctx.fillStyle='#222';ctx.fillRect(a[0]-a[2]*.12,a[1]-a[2]*3.2,a[2]*.24,a[2]*3.2);for(let i=0;i<4;i++){ctx.fillStyle=i%2?'#fff':'#dc2626';ctx.fillRect(a[0]+(sx<0?0:-a[2]*3.4)+i*a[2]*.85,a[1]-a[2]*3.05,a[2]*.85,a[2]*.34)}}let cp=P(1.9,4.4,cz);ctx.fillStyle='#111';ctx.font=`bold ${Math.max(10,cp[2]*.8)}px Arial`;ctx.textAlign='center';ctx.fillText('✕ PERLINTASAN',cp[0],cp[1])}
-  [450,950,1400,2000,2450].forEach((p,i)=>{let tz=p-pos;if(!S.collected.has(i)&&tz>1&&tz<240){let a=P(0,2.6+Math.sin(now/280+i)*.35,tz);ctx.font=`${Math.max(14,a[2]*2.4)}px Arial`;ctx.textAlign='center';ctx.fillText('🎫',a[0],a[1])}});
+  if(cz>1&&cz<240){person(-6.2,cz-3,{shirt:'#ef476f',wave:true});person(-7.3,cz-2,{shirt:'#118ab2'});person(10.6,cz-3.4,{shirt:'#ffd166',kid:true,wave:true,ph:2});person(11.8,cz-2.2,{shirt:'#f8fafc',hijab:'#93c5fd'});
+    let ma=P(-6.9,0,cz-5.5);ctx.strokeStyle='#111827';ctx.lineWidth=Math.max(2,ma[2]*.16);ctx.beginPath();ctx.arc(ma[0]-ma[2]*.55,ma[1]-ma[2]*.34,ma[2]*.34,0,7);ctx.arc(ma[0]+ma[2]*.62,ma[1]-ma[2]*.34,ma[2]*.34,0,7);ctx.stroke();ctx.strokeStyle='#dc2626';ctx.beginPath();ctx.moveTo(ma[0]-ma[2]*.55,ma[1]-ma[2]*.34);ctx.lineTo(ma[0],ma[1]-ma[2]*.85);ctx.lineTo(ma[0]+ma[2]*.62,ma[1]-ma[2]*.34);ctx.stroke();person(-6.9,cz-5.5,{shirt:'#334155',hat:'#111827'})}
+   [450,950,1400,2000,2450].forEach((p,i)=>{let tz=p-pos;if(!S.collected.has(i)&&tz>1&&tz<240){let a=P(0,2.6+Math.sin(now/280+i)*.35,tz);ctx.font=`${Math.max(14,a[2]*2.4)}px Arial`;ctx.textAlign='center';ctx.fillText('🎫',a[0],a[1])}});
  }
  // ===== TRAIN 3D (detailed boxes, far -> near) =====
  if(camMode!=2){
@@ -264,7 +330,7 @@ function draw(){
    poly([P(x2+.01,.72,z1+.2),P(x2+.01,1.05,z1+.2),P(x2+.01,1.05,z2-.2),P(x2+.01,.72,z2-.2)],shade(t.color,.55));
    // windows with frames + passenger silhouettes
    let nw=isLoco?3:6;for(let i=0;i<nw;i++){let wz=z1+1.1+i*((z2-z1-2.2)/nw),ww=(z2-z1-2.2)/nw-.55;
-    poly([P(x2+.02,2.34,wz),P(x2+.02,3.28,wz),P(x2+.02,3.28,wz+ww),P(x2+.02,2.34,wz+ww)],'#122e42');
+    poly([P(x2+.02,2.34,wz),P(x2+.02,3.28,wz),P(x2+.02,3.28,wz+ww),P(x2+.02,2.34,wz+ww)],nightF>.35?'#ffd98a':'#122e42');
     poly([P(x2+.03,2.78,wz+.08),P(x2+.03,3.2,wz+.08),P(x2+.03,3.2,wz+ww*.55),P(x2+.03,2.78,wz+ww*.55)],'#9fd8ef88');
     if(!isLoco&&hash(i*3+z1)>.4){let hp=P(x2+.04,2.62,wz+ww/2);ctx.fillStyle='#2b2118';ctx.beginPath();ctx.arc(hp[0],hp[1],hp[2]*.24,0,7);ctx.fill()}}
    // door outlines
@@ -284,7 +350,7 @@ function draw(){
    let tp=P(0,2.12,z1-.05);ctx.fillStyle='#fff';ctx.font=`bold ${Math.max(9,tp[2]*.42)}px Arial`;ctx.textAlign='center';if(label)ctx.fillText(label,tp[0],tp[1]);
   };
   // headlight beam ahead of loco
-  let hb=P(0,1.6,50);poly([hb,P(-2.4,.1,86),P(2.4,.1,86)],'#fff6b84d');
+  let hb=P(0,1.6,50);poly([hb,P(-2.4,.1,86),P(2.4,.1,86)],nightF>.3?'#fff2a8a8':'#fff6b84d');
   car(35,49,true,'');           // locomotive (front)
   // loco nose taper + windshield hint
   poly([P(1.5,.72,49),P(1.5,3.0,49),P(1.1,2.2,52.5),P(1.1,.72,52.5)],shade(t.color,.8));
@@ -309,22 +375,30 @@ function draw(){
  if(speed>48){let a=Math.min(.75,(speed-48)/130);ctx.strokeStyle=`rgba(255,255,255,${a})`;
   for(let i=0;i<34;i++){let ang=hash(i*7+Math.floor(now/90))*Math.PI*2,r0=210+hash(i*13)*190,len=26+speed*.85*hash(i*3);
    ctx.lineWidth=1.5+hash(i)*2.5;ctx.beginPath();ctx.moveTo(480+Math.cos(ang)*r0,272+Math.sin(ang)*r0*.62);ctx.lineTo(480+Math.cos(ang)*(r0+len),272+Math.sin(ang)*(r0+len)*.62);ctx.stroke()}}
- if(S&&S.rain){ctx.strokeStyle='#dbeafeaa';ctx.lineWidth=2;for(let i=0;i<80;i++){let x=(i*53+now/7)%960,y=(i*37+now/4)%500;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-10-speed*.08,y+26);ctx.stroke()}}
+ if(weather=='hujan'){ctx.strokeStyle='rgba(205,228,255,.72)';ctx.lineWidth=2;for(let i=0;i<130;i++){let x=(i*53+now/6)%1000-20,y=(i*37+now/3.2)%540;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-12-speed*.1,y+30);ctx.stroke()}
+  ctx.strokeStyle='rgba(220,240,255,.5)';for(let i=0;i<26;i++){let x=(i*97+now/11)%960,y=430+hash(i*4+Math.floor(now/260))*95;ctx.beginPath();ctx.ellipse(x,y,9+hash(i)*12,2.6,0,0,7);ctx.stroke()}
+  if(hash(Math.floor(now/2600))>.82){ctx.fillStyle='rgba(230,240,255,.5)';ctx.fillRect(-10,-10,980,560);ctx.strokeStyle='#fffbe6';ctx.lineWidth=3;let lx=140+hash(Math.floor(now/2600)*3)*680;ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx-26,86);ctx.lineTo(lx+8,86);ctx.lineTo(lx-34,190);ctx.stroke()}}
+ if(weather=='kabut'){let fg=ctx.createLinearGradient(0,120,0,540);fg.addColorStop(0,'rgba(226,236,240,.88)');fg.addColorStop(.45,'rgba(226,236,240,.55)');fg.addColorStop(1,'rgba(226,236,240,.12)');ctx.fillStyle=fg;ctx.fillRect(-10,-10,980,560);
+  for(let i=0;i<8;i++){let x=((i*230-now/60)%1200+1200)%1200-120;ctx.fillStyle='rgba(240,247,250,.35)';ctx.beginPath();ctx.ellipse(x,235+(i%3)*55,190,34,0,0,7);ctx.fill()}}
+ if(weather=='cerah'&&speed>35){for(let i=0;i<16;i++){let x=((i*173-now/4)%1050+1050)%1050-40,y=180+((i*61+now/9)%320);ctx.fillStyle=i%2?'#7ac74fbb':'#ffd166bb';ctx.beginPath();ctx.ellipse(x,y,7,3.4,now/300+i,0,7);ctx.fill()}}
+ // pewarnaan waktu: gelap malam / hangat senja menimpa pemandangan (kereta tetap terbaca)
+ if(nightF>.05){ctx.fillStyle=`rgba(8,14,48,${nightF*.34})`;ctx.fillRect(-10,-10,980,560)}
+ if(duskF>.05){ctx.fillStyle=`rgba(255,122,40,${duskF*.13})`;ctx.fillRect(-10,-10,980,560)}
  ctx.restore();
  // vignette + HUD banner
  let vg=ctx.createRadialGradient(480,270,300,480,270,640);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#00000055');ctx.fillStyle=vg;ctx.fillRect(0,0,960,540);
- ctx.fillStyle='#000000d9';ctx.beginPath();ctx.roundRect(12,12,470,58,12);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.textAlign='left';
- ctx.fillText(S?`${S.from.name} → ${S.to.name} • ${Math.round(speed)} km/j`:'Jelajah Rel Jawa 3D',24,48);
- ctx.font='bold 15px Arial';ctx.fillStyle='#ffd166';ctx.fillText(CAMNAMES[camMode]+'  (tombol KAMERA / C)',24,90);
+ ctx.fillStyle='#000000d9';ctx.beginPath();ctx.roundRect(12,12,560,58,12);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 22px Arial';ctx.textAlign='left';
+ ctx.fillText(S?`${S.from.name} → ${S.to.name} • ${Math.round(speed)} km/j`:'Jelajah Rel Jawa 3D+efek',24,48);
+ ctx.font='bold 15px Arial';ctx.fillStyle='#ffd166';ctx.fillText(CAMNAMES[camMode]+' • '+phaseLabel(clock)+' '+clockLabel(clock)+' • '+WICON[weather],24,90);
  requestAnimationFrame(loop);
 }
 let last=performance.now();function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw()}
 function bind(id,key){let e=$(id);['pointerdown','touchstart'].forEach(ev=>e.addEventListener(ev,x=>{x.preventDefault();ensureAudio();keys[key]=true}));['pointerup','pointerleave','touchend'].forEach(ev=>e.addEventListener(ev,()=>keys[key]=false))}
-$('sound').onchange=()=>{if($('sound').checked){ensureAudio();if(audio&&audio.state=='suspended')audio.resume()}};bind('gas','gas');$('cam').onclick=()=>{camMode=(camMode+1)%3;$('msg').textContent=CAMNAMES[camMode]};bind('brake','brake');$('horn').onclick=horn;$('start').onclick=startLeg;$('nextBtn').onclick=startLeg;
-addEventListener('keydown',e=>{if(e.key=='ArrowUp'||e.key=='w')keys.gas=true;if(e.key=='ArrowDown'||e.key=='s')keys.brake=true;if(e.key==' '){e.preventDefault();horn()}if(e.key=='c'||e.key=='C'){camMode=(camMode+1)%3;$('msg').textContent=CAMNAMES[camMode]}});
+$('sound').onchange=()=>{if($('sound').checked){ensureAudio();if(audio&&audio.state=='suspended')audio.resume()}};bind('gas','gas');$('cam').onclick=()=>{camMode=(camMode+1)%3;$('msg').textContent=CAMNAMES[camMode]};$('fx').onclick=cycleWeather;bind('brake','brake');$('horn').onclick=horn;$('start').onclick=startLeg;$('nextBtn').onclick=startLeg;
+addEventListener('keydown',e=>{if(e.key=='ArrowUp'||e.key=='w')keys.gas=true;if(e.key=='ArrowDown'||e.key=='s')keys.brake=true;if(e.key==' '){e.preventDefault();horn()}if(e.key=='t'||e.key=='T')cycleWeather();if(e.key=='c'||e.key=='C'){camMode=(camMode+1)%3;$('msg').textContent=CAMNAMES[camMode]}});
 addEventListener('keyup',e=>{if(e.key=='ArrowUp'||e.key=='w')keys.gas=false;if(e.key=='ArrowDown'||e.key=='s')keys.brake=false});
 async function dlApk(e){e.preventDefault();try{let r=await fetch('jelajah-rel-jawa.apk.b64.txt');if(!r.ok)throw 0;let b=atob((await r.text()).trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);let u=URL.createObjectURL(new Blob([a],{type:'application/vnd.android.package-archive'})),l=document.createElement('a');l.href=u;l.download='jelajah-rel-jawa.apk';l.click()}catch(_){alert('APK tersedia di versi web Jelajah Rel Jawa.')}return false}
 if(location.protocol=='file:')$('apk').style.display='none';
 renderMenu();requestAnimationFrame(loop);
-window.__JRJ={CHARS,TRAINS,STATIONS,stopScore,limitAt};
+window.__JRJ={CHARS,TRAINS,STATIONS,stopScore,limitAt,WEATHERS,LEGCLOCK,clockLabel,phaseLabel,WICON};
 </script></body></html>
