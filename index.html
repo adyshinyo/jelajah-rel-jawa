@@ -108,7 +108,7 @@ body.playing #settingsBtn{padding:6px 10px;font-size:12px;border-width:2px;opaci
  body.playing #controls button{padding:13px 2px;font-size:16px}
 }
 </style></head><body><div id="rotate">📱↔️<br>Putar HP jadi LANDSCAPE (horizontal) ya bos!<br><small>Game ini khusus layar horizontal biar keretanya lega 🚂</small></div><button id="settingsBtn">⚙️ PENGATURAN</button><div id="wrap">
-<h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D+efek 🌅 siang–senja–malam, hujan & kabut, orang-orang di pinggir rel + soundtrack seru 🎵 & suara kereta api 🚂! Khusus HP landscape — atur gas, rem, sinyal, berhenti tepat di peron!</div>
+<h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D+efek 🌅 siang–senja–malam, hujan & kabut, orang-orang di pinggir rel + soundtrack rock perjalanan 🎸 & suara kereta api 🚂! Khusus HP landscape — atur gas, rem, sinyal, berhenti tepat di peron!</div>
 <div id="howto"><b>📋 CARA MAIN — ikuti urutan ini bos:</b><ol><li>Tekan tombol <b>⚙️ PENGATURAN</b> di kanan atas untuk pilih karakter, kereta, warna kereta, suara &amp; peta. (Sudah ada pilihan awal, boleh langsung mulai.)</li><li>Tekan tombol hijau <b>▶ MULAI — BERANGKAT</b> di atas ini untuk berangkat.</li><li>Saat jalan layar jadi <b>penuh se-HP</b>: tombol <b>🛑 REM 📯 KLAKSON 🎥 KAMERA 🌦️ CUACA ⚡ GAS</b> muncul melayang di bawah layar game. Mau ganti kereta/warna di tengah jalan? Tekan ⚙️ PENGATURAN, game berhenti sebentar.</li><li>Dekat stasiun pelan-pelan, berhenti tepat di papan <b>BERHENTI DI SINI</b>. Patuhi sinyal &amp; batas tikungan, kumpulkan 🎫 tiket!</li></ol></div>
 <button id="start">▶ MULAI — BERANGKAT DARI GAMBIR</button>
 <canvas id="game" width="960" height="540"></canvas>
@@ -116,7 +116,7 @@ body.playing #settingsBtn{padding:6px 10px;font-size:12px;border-width:2px;opaci
 <div id="controls"><button id="brake">🛑 REM<br><small>↓ / S</small></button><button id="horn">📯 KLAKSON<br><small>Spasi</small></button><button id="cam">🎥 KAMERA<br><small>C</small></button><button id="fx">🌦️ CUACA<br><small>T</small></button><button id="gas">⚡ GAS<br><small>↑ / W</small></button></div>
 <div id="celebrate"><img id="celImg"><h2 id="celText"></h2><button id="nextBtn">Lanjut Stasiun Berikutnya ▶</button></div>
 <div id="settings"><div id="settingsInner"><button id="closeSettings">✔ SELESAI — TUTUP PENGATURAN</button><div class="panel"><h2>🎨 Warna Kereta</h2><p>Ketuk warna untuk mengecat kereta. Pilihan pertama = warna bawaan tiap kereta.</p><div class="swatches" id="colors"></div></div><div class="panel"><h2>👨‍👩‍👦‍👦 Pilih Karakter</h2><div class="grid" id="chars"></div>
-<p><label><input type="checkbox" id="multi"> Multiplayer lokal: ganti pemain tiap stasiun</label> &nbsp; <label><input type="checkbox" id="sound" checked> Suara kereta api 🚂 (tek-tek rel, klakson, rem)</label> &nbsp; <label><input type="checkbox" id="music" checked> Soundtrack 🎵 (gamelan, kendang & gitar, berganti tiap wilayah)</label></p></div>
+<p><label><input type="checkbox" id="multi"> Multiplayer lokal: ganti pemain tiap stasiun</label> &nbsp; <label><input type="checkbox" id="sound" checked> Suara kereta api 🚂 (tek-tek rel, klakson, rem)</label> &nbsp; <label><input type="checkbox" id="music" checked> Soundtrack 🎸 ROCK PERJALANAN (gitar distorsi, bass & drum, berganti tiap wilayah)</label></p></div>
 <div class="panel"><h2>🚆 Pilih Kereta</h2><div class="grid" id="trains"></div><p id="points"></p></div>
 <div class="panel"><h2>🗺️ Peta Rute Jawa</h2><div id="map"></div></div>
 <a id="apk" href="#" onclick="return dlApk(event)">📥 Download APK Android</a>
@@ -243,44 +243,69 @@ function startTrainSounds(){clearInterval(trainTimer);if(!audio)return;
    while(nextBellTime<t+.16){crossingBell(nextBellTime);nextBellTime+=.55}}
  },40)}
 
-// ----- Soundtrack: gamelan + kendang + gitar, generatif & adaptif -----
-let musicBus=null,echoIn=null,musicTimer=null,nextStepTime=0,stepIdx=0,barIdx=0;
-// wilayah per leg: skala & akar nada beda (Jakarta urban, Jabar, Cirebon pesisir,
-// Banyumas, Jogja/Solo, Semarang, Jatim) biar tiap perjalanan terasa baru
+// ----- Soundtrack v3.2: ROCK PERJALANAN (gitar distorsi, bass & drum) -----
+// Pilihan Nyo: rock jalanan Indonesia — power chord distorsi, palm-mute chug,
+// bass denyut 8th, drum kick/snare/hi-hat/crash, lead gitar pentatonik + echo.
+// Generatif & adaptif: progresi/bagian (intro-verse-chorus-bridge) berputar,
+// akar nada & tempo berganti tiap wilayah, lapisan makin ramai saat ngebut,
+// malam lebih lembut, hujan turun nada. Suara kereta tetap di atasnya.
+let musicBus=null,echoIn=null,musicTimer=null,nextStepTime=0,stepIdx=0,barIdx=0,distCurve=null;
+// wilayah per leg: akar nada & tempo beda biar tiap perjalanan terasa baru
 const REGIONS=[
- {name:'Jakarta urban',root:45,scale:[0,2,4,7,9],tempo:112,wave:'triangle'},
- {name:'Jawa Barat',root:47,scale:[0,2,3,7,9],tempo:104,wave:'sine'},
- {name:'Pesisir Cirebon',root:43,scale:[0,2,4,7,11],tempo:108,wave:'triangle'},
- {name:'Banyumas',root:41,scale:[0,3,5,7,10],tempo:100,wave:'sine'},
- {name:'Jogja–Solo',root:45,scale:[0,2,3,7,8],tempo:98,wave:'sine'},
- {name:'Semarang',root:43,scale:[0,2,4,7,9],tempo:106,wave:'triangle'},
- {name:'Jawa Timur',root:40,scale:[0,3,5,7,10],tempo:114,wave:'triangle'}];
-// progresi akor berputar (derajat skala), ganti tiap 8 bar / tiap leg
+ {name:'Jakarta urban',root:45,scale:[0,2,3,7,10],tempo:138},
+ {name:'Jawa Barat',root:47,scale:[0,2,3,7,10],tempo:130},
+ {name:'Pesisir Cirebon',root:43,scale:[0,2,3,7,10],tempo:134},
+ {name:'Banyumas',root:41,scale:[0,2,3,7,10],tempo:126},
+ {name:'Jogja–Solo',root:45,scale:[0,2,3,7,10],tempo:124},
+ {name:'Semarang',root:43,scale:[0,2,3,7,10],tempo:132},
+ {name:'Jawa Timur',root:40,scale:[0,2,3,7,10],tempo:142}];
+// progresi akor rock berputar (derajat pentatonik minor), ganti tiap 8 bar
 const PROGS=[[0,3,4,1],[0,4,3,4],[1,4,0,3],[0,1,3,4],[3,0,4,1]];
 const SECTIONS=['intro','verse','chorus','verse','bridge','chorus'];
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function mNote(midi,t,dur,type,g,echo){let o=audio.createOscillator(),v=audio.createGain(),fl=audio.createBiquadFilter();
- o.type=type;o.frequency.value=mf(midi);fl.type='lowpass';fl.frequency.value=type=='sawtooth'?1600:4200;
+ o.type=type;o.frequency.value=mf(midi);fl.type='lowpass';fl.frequency.value=type=='sawtooth'?2400:4200;
  v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.001,t+dur);
  o.connect(fl);fl.connect(v);v.connect(musicBus);if(echo&&echoIn)v.connect(echoIn);o.start(t);o.stop(t+dur+.05)}
-function gamelan(midi,t,g){ // saron/gender: nada logam dengan partial inharmonik
- [[1,1],[2.76,.45],[5.4,.18]].forEach(([r,a])=>{let o=audio.createOscillator(),v=audio.createGain();
-  o.type='sine';o.frequency.value=mf(midi)*r;v.gain.setValueAtTime(g*a,t);
-  v.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(v);v.connect(musicBus);if(echoIn)v.connect(echoIn);
-  o.start(t);o.stop(t+1.15)})}
-function kendang(t,deep,g){let o=audio.createOscillator(),v=audio.createGain();
- o.type='sine';o.frequency.setValueAtTime(deep?150:260,t);
- o.frequency.exponentialRampToValueAtTime(deep?62:120,t+.16);
- v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.22);
- o.connect(v);v.connect(musicBus);o.start(t);o.stop(t+.25);
- let src=audio.createBufferSource();src.buffer=noiseBuf;src.playbackRate.value=3;
- let fl=audio.createBiquadFilter(),nv=audio.createGain();fl.type='bandpass';fl.frequency.value=deep?500:1800;
- nv.gain.setValueAtTime(g*.35,t);nv.gain.exponentialRampToValueAtTime(.001,t+.07);
- src.connect(fl);fl.connect(nv);nv.connect(musicBus);src.start(t,Math.random());src.stop(t+.09)}
-function shaker(t,g){let src=audio.createBufferSource();src.buffer=noiseBuf;src.playbackRate.value=4.2;
- let fl=audio.createBiquadFilter(),v=audio.createGain();fl.type='highpass';fl.frequency.value=6500;
- v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);
- src.connect(fl);fl.connect(v);v.connect(musicBus);src.start(t,Math.random());src.stop(t+.07)}
+function distortion(){if(!distCurve){distCurve=new Float32Array(256);
+  for(let i=0;i<256;i++){let x=i/128-1;distCurve[i]=Math.tanh(3.2*x)}} // kurva distorsi gitar
+ let ws=audio.createWaveShaper();ws.curve=distCurve;return ws}
+function guitar(midi,t,dur,g,palm){ // gitar distorsi: 2 saw detune lewat waveshaper
+ let ws=distortion(),fl=audio.createBiquadFilter(),v=audio.createGain();
+ fl.type='lowpass';fl.frequency.value=palm?1500:3200;
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);
+ ws.connect(fl);fl.connect(v);v.connect(musicBus);
+ [-7,7].forEach(det=>{let o=audio.createOscillator();o.type='sawtooth';
+  o.frequency.value=mf(midi);o.detune.value=det;o.connect(ws);o.start(t);o.stop(t+dur+.05)})}
+function powerChord(midi,t,dur,g){guitar(midi,t,dur,g);guitar(midi+7,t,dur,g*.8);guitar(midi+12,t,dur,g*.55)} // root+kwint+oktaf
+function leadGuitar(midi,t,dur,g){ // lead: saw distorsi tipis + bend naik + echo
+ let ws=distortion(),fl=audio.createBiquadFilter(),v=audio.createGain(),o=audio.createOscillator();
+ o.type='sawtooth';o.frequency.setValueAtTime(mf(midi)*.94,t);
+ o.frequency.exponentialRampToValueAtTime(mf(midi),t+.07); // bend
+ fl.type='lowpass';fl.frequency.value=3800;
+ v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.02);
+ v.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(ws);ws.connect(fl);fl.connect(v);v.connect(musicBus);if(echoIn)v.connect(echoIn);
+ o.start(t);o.stop(t+dur+.05)}
+function bassRock(midi,t,dur,g){let o=audio.createOscillator(),fl=audio.createBiquadFilter(),v=audio.createGain();
+ o.type='sawtooth';o.frequency.value=mf(midi);fl.type='lowpass';fl.frequency.value=720;
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);
+ o.connect(fl);fl.connect(v);v.connect(musicBus);o.start(t);o.stop(t+dur+.05)}
+function kick(t,g){let o=audio.createOscillator(),v=audio.createGain();
+ o.type='sine';o.frequency.setValueAtTime(150,t);
+ o.frequency.exponentialRampToValueAtTime(46,t+.13);
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.2);
+ o.connect(v);v.connect(musicBus);o.start(t);o.stop(t+.22)}
+function noiseHit(t,type,freq,q,dur,g){let src=audio.createBufferSource();src.buffer=noiseBuf;src.playbackRate.value=3.2;
+ let fl=audio.createBiquadFilter(),v=audio.createGain();fl.type=type;fl.frequency.value=freq;fl.Q.value=q;
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+dur);
+ src.connect(fl);fl.connect(v);v.connect(musicBus);src.start(t,Math.random());src.stop(t+dur+.03)}
+function snare(t,g){noiseHit(t,'bandpass',1900,.8,.16,g); // snare: noise + badan 190Hz
+ let o=audio.createOscillator(),v=audio.createGain();o.type='triangle';o.frequency.value=190;
+ v.gain.setValueAtTime(g*.6,t);v.gain.exponentialRampToValueAtTime(.001,t+.09);
+ o.connect(v);v.connect(musicBus);o.start(t);o.stop(t+.1)}
+function hat(t,g,open){noiseHit(t,'highpass',7600,.7,open?.32:.05,g)} // hi-hat tutup/buka
+function crash(t,g){noiseHit(t,'highpass',5200,.5,1.1,g)} // crash pembuka chorus
 function seeded(n){let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)} // acak stabil per bar
 function playStep(step,t){
  let reg=REGIONS[(typeof leg=='number'?leg:0)%REGIONS.length];
@@ -288,39 +313,39 @@ function playStep(step,t){
  let speed=S&&!S.done?S.speed:0,intense=Math.min(1,speed/110);
  let prog=PROGS[(barIdx>>3)%PROGS.length],deg=prog[(barIdx>>1)%4];
  let section=SECTIONS[Math.floor(barIdx/8)%SECTIONS.length];
- let root=reg.root+(rain?-2:0),chordDeg=[deg,deg+2,deg+4];
+ let root=reg.root+(rain?-2:0);
  let noteOf=(d,oct)=>root+reg.scale[((d%5)+5)%5]+12*(oct+Math.floor(d/5));
- let s16=step%16,soft=night?.55:1;
- // bass: pola denyut, makin rapat saat ngebut
- if(s16%4==0||(intense>.45&&s16%2==0))mNote(noteOf(deg,0)-12,t,.34,'triangle',.16*soft);
- if(section=='chorus'&&s16==14)mNote(noteOf(deg+1,0)-12,t,.2,'triangle',.11*soft);
- // pad akor di awal bar (verse/chorus/bridge)
- if(s16==0&&section!='intro')chordDeg.forEach(d=>mNote(noteOf(d,1),t,2.6,'sine',.028*soft,true));
- // gitar petik arpeggio: pola naik-turun berubah tiap bar
- if(section!='intro'&&s16%2==0){let pat=[0,1,2,1,2,0,1,2],d=chordDeg[pat[((s16>>1)+barIdx)%8]];
-  mNote(noteOf(d,2),t,.32,'sawtooth',.035*soft,true)}
- // gamelan: melodi generatif, ada jeda & lompatan oktaf biar nggak monoton
- let density=section=='intro'?.3:section=='chorus'?.72:section=='bridge'?.45:.55;
- if(seeded(barIdx*16+s16)<density){
-  let melDeg=deg+Math.floor(seeded(barIdx*7+s16*3)*7);
-  gamelan(noteOf(melDeg,seeded(s16+barIdx)>.82?3:2),t,(section=='chorus'?.11:.085)*soft)}
- // kendang & shaker: masuk bertahap mengikuti kecepatan/bagian lagu
+ let s16=step%16,soft=night?.58:1,chorus=section=='chorus';
+ // bass: denyut 8th terus, oktaf lompat di chorus
+ if(s16%2==0)bassRock(noteOf(deg,0)-12+(chorus&&s16==12?12:0),t,.24,.20*soft);
+ // gitar ritme: intro petik bersih, verse palm-mute chug, chorus power chord panjang, bridge bersih
+ if(section=='intro'){if(s16%4==0)mNote(noteOf(deg+[0,2,4,2][s16>>2],1),t,.5,'triangle',.07*soft,true)}
+ else if(section=='bridge'){if(s16==0||s16==8)[0,2,4].forEach(d=>mNote(noteOf(deg+d,1),t,1.4,'triangle',.05*soft,true))}
+ else if(chorus){if(s16==0||s16==8)powerChord(noteOf(deg,0),t,.95,.085*soft);
+  if(intense>.5&&(s16==6||s16==14))guitar(noteOf(deg,0),t,.14,.07*soft,true)}
+ else if(s16%2==0)guitar(noteOf(deg,0),t,.17,.075*soft,true); // chug verse
+ // lead gitar: riff pentatonik di chorus (dan tipis di verse saat ngebut)
+ let density=chorus?.62:(section=='verse'&&intense>.55?.3:0);
+ if(density&&seeded(barIdx*16+s16)<density){
+  let melDeg=deg+Math.floor(seeded(barIdx*7+s16*3)*8);
+  leadGuitar(noteOf(melDeg,2),t,.34,(chorus?.075:.05)*soft)}
+ // drum: kick-snare-hat, makin rapat & crash saat chorus/ngebut
  if(section!='intro'||intense>.2){
-  if(s16==0||s16==8)kendang(t,true,.20*soft);
-  if(s16==4||s16==12||(section=='chorus'&&s16==14))kendang(t,false,.13*soft);
-  if(intense>.55&&(s16==6||s16==10))kendang(t,false,.09*soft)}
- if(intense>.25&&s16%2==1)shaker(t,.028*soft);
- if(section=='bridge'&&s16==0)gamelan(noteOf(deg,1),t,.13*soft); // gong pembuka bridge
+  if(s16==0||s16==8||(chorus&&s16==10))kick(t,.34*soft);
+  if(s16==4||s16==12)snare(t,.20*soft);
+  if(chorus&&s16==0&&barIdx%8==0)crash(t,.10*soft); // crash tiap awal chorus
+  if(intense>.6&&s16==15)snare(t,.10*soft)} // fill kecil ujung bar
+ if(s16%2==0||intense>.35)hat(t,(s16%4==2?.055:.035)*soft,chorus&&s16==14);
 }
 function startSoundtrack(){clearInterval(musicTimer);if(!audio)return;
  nextStepTime=audio.currentTime+.15;stepIdx=0;barIdx=0;
  musicTimer=setInterval(()=>{if(!audio)return;
   let on=$('music').checked&&S; // main selama perjalanan & perayaan tiba
-  if(musicBus)musicBus.gain.setTargetAtTime(on?.62:0,audio.currentTime,.25);
+  if(musicBus)musicBus.gain.setTargetAtTime(on?.55:0,audio.currentTime,.25); // di bawah suara kereta
   if(!on){nextStepTime=audio.currentTime+.15;return}
   let reg=REGIONS[(typeof leg=='number'?leg:0)%REGIONS.length];
   let night=S.clock<5.5||S.clock>18.6;
-  let bpm=reg.tempo+(S.done?-14:Math.min(26,S.speed*.22))+(night?-8:0);
+  let bpm=reg.tempo+(S.done?-16:Math.min(20,S.speed*.16))+(night?-10:0);
   let stepDur=60/bpm/4; // 16th notes
   if(nextStepTime<audio.currentTime)nextStepTime=audio.currentTime+.05;
   while(nextStepTime<audio.currentTime+.22){playStep(stepIdx,nextStepTime);
