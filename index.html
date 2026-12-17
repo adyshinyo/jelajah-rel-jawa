@@ -148,16 +148,26 @@ body.playing #skinBtn{top:46px;padding:6px 10px;font-size:12px;border-width:2px;
  #skinBtn{top:106px;padding:10px 13px;font-size:15px}
  body.playing #skinBtn{top:40px;padding:5px 9px;font-size:11.5px}
 }
+/* v4.0: POV hidup bisa diputar (depan-belakang-samping-atas) + zoom in-out cubit/tombol/slider */
+#povCanvas{width:100%;height:100%;object-fit:cover;border:4px solid #fff;border-radius:18px;box-shadow:0 12px 34px #000a;display:block;background:#87ceeb;touch-action:none;cursor:grab}
+#povCanvas:active{cursor:grabbing}
+#povHint{position:absolute;top:12px;left:14px;background:rgba(6,24,44,.82);border:2px solid #fff;border-radius:999px;padding:7px 13px;font-size:clamp(12px,1.8vw,16px);font-weight:900;pointer-events:none;max-width:92%}
+#povControls{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;align-items:center;background:rgba(6,24,44,.86);border:2px solid #fff;border-radius:999px;padding:6px 9px;box-shadow:0 8px 22px #000a}
+#povControls button{padding:8px 12px;font-size:17px;border-radius:999px;background:#7209b7;color:#fff;border:2px solid rgba(255,255,255,.8)}
+#povControls #zoomIn{background:#06d6a0}#povControls #zoomOut{background:#ef476f}#povControls #povReset{background:#123c69;font-size:14px}
+#povZoom{width:min(150px,26vw);accent-color:#ffb703;height:28px}
+#showThumbs{grid-template-columns:1fr 1fr 1fr}
+@media (max-height:500px){#povHint{display:none}#povControls{bottom:8px;right:8px;padding:4px 7px}#povControls button{padding:6px 9px;font-size:15px}}
 @media (max-height:500px){#photoShowcase{padding:7px 10px}#showHead p{display:none}#showBody{grid-template-columns:minmax(0,1fr) 264px;margin-top:7px}#showClose{padding:8px 11px}.showThumb span{font-size:11px}#showHint{display:none}#showActions button{padding:9px 8px;font-size:14px}}
 </style></head><body><div id="rotate">📱↔️<br>Putar HP jadi LANDSCAPE (horizontal) ya bos!<br><small>Game ini khusus layar horizontal biar keretanya lega 🚂</small></div><button id="settingsBtn">⚙️ PENGATURAN</button><button id="skinBtn" onclick="showPhotoShowcase()" title="Lihat kereta yang sudah ganti skin dari berbagai sudut">👀 LIHAT SKIN KERETA</button><div id="wrap">
 <h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D+efek 🌅 siang–senja–malam, hujan & kabut, orang-orang di pinggir rel + soundtrack rock perjalanan 🎸 & suara kereta api 🚂! Khusus HP landscape — atur gas, rem, sinyal, berhenti tepat di peron!</div>
-<div id="howto"><b>📋 CARA MAIN — ikuti urutan ini bos:</b><ol><li>Tekan tombol <b>⚙️ PENGATURAN</b> di kanan atas untuk pilih karakter, kereta, warna kereta / <b>upload foto buat corak kereta</b>, <b>ganti nama pemain</b>, suara &amp; peta. Selesai upload foto, hasil kereta langsung ditampilkan dari <b>berbagai sudut</b> dan bisa <b>di-screenshot / disimpan PNG</b>. Kapan saja tekan tombol ungu <b>👀 LIHAT SKIN KERETA</b> di kanan untuk melihatnya lagi, tanpa buka pengaturan. (Sudah ada pilihan awal, boleh langsung mulai.)</li><li>Tekan tombol hijau <b>▶ MULAI — BERANGKAT</b> di atas ini untuk berangkat.</li><li>Saat jalan layar jadi <b>penuh se-HP</b>: tombol <b>🛑 REM 📯 KLAKSON 🎥 KAMERA 🌦️ CUACA ⚡ GAS</b> muncul melayang di bawah layar game. Mau ganti kereta/warna di tengah jalan? Tekan ⚙️ PENGATURAN, game berhenti sebentar.</li><li>Dekat stasiun pelan-pelan, berhenti tepat di papan <b>BERHENTI DI SINI</b>. Patuhi sinyal &amp; batas tikungan, kumpulkan 🎫 tiket!</li></ol></div>
+<div id="howto"><b>📋 CARA MAIN — ikuti urutan ini bos:</b><ol><li>Tekan tombol <b>⚙️ PENGATURAN</b> di kanan atas untuk pilih karakter, kereta, warna kereta / <b>upload foto buat corak kereta</b>, <b>ganti nama pemain</b>, suara &amp; peta. Selesai upload foto, hasil kereta langsung ditampilkan <b>POV bisa diputar</b> (depan, belakang, samping, atas) dan <b>zoom in-out</b> pakai cubit/tombol ➕➖, bisa <b>di-screenshot / disimpan PNG</b>. Kapan saja tekan tombol ungu <b>👀 LIHAT SKIN KERETA</b> di kanan untuk melihatnya lagi, tanpa buka pengaturan. (Sudah ada pilihan awal, boleh langsung mulai.)</li><li>Tekan tombol hijau <b>▶ MULAI — BERANGKAT</b> di atas ini untuk berangkat.</li><li>Saat jalan layar jadi <b>penuh se-HP</b>: tombol <b>🛑 REM 📯 KLAKSON 🎥 KAMERA 🌦️ CUACA ⚡ GAS</b> muncul melayang di bawah layar game. Mau ganti kereta/warna di tengah jalan? Tekan ⚙️ PENGATURAN, game berhenti sebentar.</li><li>Dekat stasiun pelan-pelan, berhenti tepat di papan <b>BERHENTI DI SINI</b>. Patuhi sinyal &amp; batas tikungan, kumpulkan 🎫 tiket!</li></ol></div>
 <button id="start">▶ MULAI — BERANGKAT DARI GAMBIR</button>
 <canvas id="game" width="960" height="540"></canvas>
 <div id="hud"></div><div id="msg">👆 Tekan ▶ MULAI di atas untuk berangkat layar penuh! Ganti karakter/kereta/warna lewat ⚙️ PENGATURAN kanan atas.</div>
 <div id="controls"><button id="brake">🛑 REM<br><small>↓ / S</small></button><button id="horn">📯 KLAKSON<br><small>Spasi</small></button><button id="cam">🎥 KAMERA<br><small>C</small></button><button id="fx">🌦️ CUACA<br><small>T</small></button><button id="gas">⚡ GAS<br><small>↑ / W</small></button></div>
 <div id="celebrate"><img id="celImg"><h2 id="celText"></h2><button id="nextBtn">Lanjut Stasiun Berikutnya ▶</button></div>
-<div id="photoShowcase" role="dialog" aria-label="Hasil foto kereta dari berbagai sudut"><div id="showHead"><div><h2 id="showTitle">✅ Foto sudah nempel di kereta!</h2><p id="showSub">Lihat hasilnya dari berbagai sudut. Ketuk gambar kecil untuk memperbesar.</p></div><button id="showClose" onclick="closePhotoShowcase()">✖ TUTUP</button></div><div id="showBody"><figure id="showMain"><img id="showMainImg" alt="Hasil kereta berfoto dari sudut terpilih"><figcaption id="showMainLabel"></figcaption></figure><div id="showSide"><div id="showEffects" aria-label="Pilih efek foto"></div><div id="showThumbs"></div><div id="showActions"><button id="saveShot" onclick="saveShowcaseShot(false)">📸 FOTO & DOWNLOAD SUDUT INI</button><button id="saveAllShots" onclick="saveShowcaseShot(true)">🖼️ DOWNLOAD 4 SUDUT SEKALIGUS</button><p id="showHint">Bisa juga screenshot layar HP seperti biasa. Tombol foto/download membuat gambar PNG hasil kereta berfoto kamu.</p></div></div></div></div>
+<div id="photoShowcase" role="dialog" aria-label="Hasil foto kereta dari berbagai sudut"><div id="showHead"><div><h2 id="showTitle">✅ Foto sudah nempel di kereta!</h2><p id="showSub">Geser buat muter POV (depan, belakang, samping, atas), cubit/➕➖ buat zoom in-out.</p></div><button id="showClose" onclick="closePhotoShowcase()">✖ TUTUP</button></div><div id="showBody"><figure id="showMain"><canvas id="povCanvas" width="960" height="540" aria-label="POV kereta: geser buat muter, cubit buat zoom"></canvas><div id="povHint">👆 Geser buat muter POV (depan–belakang–samping) • Cubit / ➕➖ buat zoom in-out</div><figcaption id="showMainLabel"></figcaption><div id="povControls"><button id="zoomOut" onclick="povZoomStep(1/1.3)" aria-label="Zoom out">➖</button><input id="povZoom" type="range" min="55" max="190" value="100" aria-label="Zoom POV"><button id="zoomIn" onclick="povZoomStep(1.3)" aria-label="Zoom in">➕</button><button id="povReset" onclick="povReset()">⟲ Reset</button></div></figure><div id="showSide"><div id="showEffects" aria-label="Pilih efek foto"></div><div id="showThumbs"></div><div id="showActions"><button id="saveShot" onclick="saveShowcaseShot(false)">📸 FOTO & DOWNLOAD POV INI</button><button id="saveAllShots" onclick="saveShowcaseShot(true)">🖼️ DOWNLOAD SEMUA SUDUT (DEPAN–BELAKANG)</button><p id="showHint">Geser gambar buat muter POV, cubit atau tekan ➕➖ buat zoom in-out. Bisa juga screenshot layar HP seperti biasa.</p></div></div></div></div>
 <div id="settings"><div id="settingsInner"><button id="closeSettings">✔ SELESAI — TUTUP PENGATURAN</button><div class="panel"><h2>🎨 Warna Kereta</h2><p>Ketuk warna untuk mengecat kereta. Pilihan pertama = warna bawaan tiap kereta.</p><div class="swatches" id="colors"></div><p><b>📷 Atau warnai sendiri pakai foto/gambar kamu:</b> upload foto, gambarnya langsung jadi corak di badan kereta (tersimpan di HP ini, tidak dikirim ke mana-mana).</p><label id="photoBtn" for="photoInput">📷 UPLOAD FOTO BUAT KERETA</label><input type="file" id="photoInput" accept="image/*" style="display:none"><img id="photoPreview" alt="Foto corak kereta"><button id="photoRemove" onclick="removeTrainPhoto()">🗑️ Hapus Foto</button><button id="photoShowBtn" onclick="showPhotoShowcase()">👀 LIHAT HASIL BERBAGAI SUDUT</button><p id="photoStatus"></p></div><div class="panel"><h2>👨‍👩‍👦‍👦 Pilih Karakter</h2><p><b>✏️ Nama pemain:</b> foto karakter tetap, tapi pemain baru boleh pakai nama sendiri.</p><p><input id="playerName" type="text" maxlength="20" placeholder="Tulis nama kamu, mis. Budi"> <button id="saveName" onclick="savePlayerName()">✔ Pakai Nama Ini</button> <button id="resetName" onclick="resetPlayerName()">↺ Nama Karakter</button></p><div class="grid" id="chars"></div>
 <p><label><input type="checkbox" id="multi"> Multiplayer lokal: ganti pemain tiap stasiun</label> &nbsp; <label><input type="checkbox" id="sound" checked> Suara kereta api 🚂 (tek-tek rel, klakson, rem)</label> &nbsp; <label><input type="checkbox" id="music" checked> Soundtrack 🎸 ROCK PERJALANAN (gitar distorsi, bass & drum, berganti tiap wilayah)</label></p></div>
 <div class="panel"><h2>🚆 Pilih Kereta</h2><div class="grid" id="trains"></div><p id="points"></p></div>
@@ -470,11 +480,13 @@ const PHOTO_EFFECTS=[
  {id:'senja',icon:'🌆',label:'Senja',clock:17.9,weather:'cerah'},
  {id:'malam',icon:'🌙',label:'Malam',clock:20.6,weather:'cerah'}];
 let showcaseEffect=0;
-const PHOTO_ANGLES=[
- {label:'↗️ Samping Kanan ¾',camX:6.8,camH:4.7,f:610,horizon:248,side:1},
- {label:'↖️ Samping Kiri ¾',camX:-6.8,camH:4.7,f:610,horizon:248,side:-1},
- {label:'🚂 Belakang ¾ Dekat',camX:3.6,camH:4.6,f:680,horizon:250,side:1},
- {label:'🛸 Atas / Drone',camX:8.8,camH:11,f:520,horizon:330,side:1}];
+const PHOTO_ANGLES=[ // v4.0 preset POV: yaw 180=DEPAN, 0=belakang, 90=kanan, 270=kiri
+ {label:'🚂 Depan',yaw:180,pitch:9,zoom:1.65},
+ {label:'↗️ Depan Kanan ¾',yaw:135,pitch:12,zoom:1.1},
+ {label:'➡️ Samping Kanan',yaw:90,pitch:10,zoom:.92},
+ {label:'🔙 Belakang',yaw:0,pitch:9,zoom:1.65},
+ {label:'⬅️ Samping Kiri',yaw:270,pitch:10,zoom:.92},
+ {label:'🛸 Atas / Drone',yaw:135,pitch:58,zoom:1}];
 const CAMNAMES=['🎥 Kamera 3D: Kejar ¾','🎥 Kamera 3D: Belakang','🎥 Kamera 3D: Kabin Masinis'];
 function shade(hex,f){let n=parseInt(hex.slice(1),16),r=Math.min(255,((n>>16)&255)*f),g=Math.min(255,((n>>8)&255)*f),b=Math.min(255,(n&255)*f);return `rgb(${r|0},${g|0},${b|0})`}
 function hash(n){let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
@@ -828,24 +840,174 @@ function draw(){
 
 }
 // v3.7/v3.8: hasil foto kereta berbagai sudut + efek hujan dll, siap screenshot/download PNG
-let showcaseShots=[],showcaseSel=0;
-function selectShowcase(i){showcaseSel=i;$('showMainImg').src=showcaseShots[i];$('showMainLabel').textContent=PHOTO_ANGLES[i].label+' • '+PHOTO_EFFECTS[showcaseEffect].icon+' '+PHOTO_EFFECTS[showcaseEffect].label;
- document.querySelectorAll('.showThumb').forEach((e,j)=>e.classList.toggle('sel',j==i))}
+// v4.0: tampilan POV hidup — geser buat muter 360° (DEPAN, belakang, samping, atas),
+// cubit / tombol ➕➖ / slider / roda mouse buat zoom in-out. Bukan cuma tampak belakang.
+let showcaseShots=[],showcaseSel=1;
+let povYaw=135,povPitch=12,povZoom=1.1,povDirty=true;
+const POV_ZOOM_MIN=.55,POV_ZOOM_MAX=1.9;
+function povViewName(yaw,pitch){
+ let y=((yaw%360)+360)%360;
+ let names=['🔙 Belakang','↘️ Belakang Kanan ¾','➡️ Samping Kanan','↗️ Depan Kanan ¾','🚂 Depan','↖️ Depan Kiri ¾','⬅️ Samping Kiri','↙️ Belakang Kiri ¾'];
+ let n=names[Math.round(y/45)%8];
+ return pitch>=52?'🛸 Atas / Drone • '+n:n;
+}
+// gambar kereta POV ke konteks g ukuran W x H; yaw 0=belakang, 90=kanan, 180=DEPAN, 270=kiri
+function drawPovTo(g,W,H,yaw,pitch,zoom){
+ let fx=PHOTO_EFFECTS[showcaseEffect],t={...TRAINS[selTrain],color:(typeof trainColor!=='undefined'&&trainColor)||TRAINS[selTrain].color};
+ let pal={
+  cerah:{top:'#2f9be8',mid:'#aee3f7',low:'#fef3c7',grass:'#69b84a',grass2:'#5cab40',win:'#122e42'},
+  hujan:{top:'#46545f',mid:'#7d8f9b',low:'#b8c4c9',grass:'#4e7d46',grass2:'#426b3c',win:'#ffd98a'},
+  kabut:{top:'#8fa5ad',mid:'#c3d2d8',low:'#e8efec',grass:'#7d9a72',grass2:'#6d8a64',win:'#ffd98a'},
+  senja:{top:'#5b3a7a',mid:'#e8793e',low:'#ffd166',grass:'#5d8a44',grass2:'#4f783a',win:'#ffd98a'},
+  malam:{top:'#060b26',mid:'#101a3d',low:'#1b2450',grass:'#2c4a34',grass2:'#24402c',win:'#ffd98a'}}[fx.id];
+ let sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,pal.top);sky.addColorStop(.45,pal.mid);sky.addColorStop(.62,pal.low);sky.addColorStop(1,pal.grass);
+ g.fillStyle=sky;g.fillRect(0,0,W,H);
+ let now=Date.now();
+ if(fx.id=='malam'){for(let i=0;i<110;i++){let sx=hash(i*3.1)*W,sy=hash(i*7.7)*H*.42;g.fillStyle='rgba(255,255,255,'+(.35+hash(i)*.65)+')';g.fillRect(sx,sy,hash(i*9)>.85?3:2,2)}
+  g.fillStyle='#eef1ff';g.beginPath();g.arc(W*.86,H*.13,24*(W/960),0,7);g.fill();g.fillStyle='#c9d2ea';g.beginPath();g.arc(W*.86-8,H*.13-5,5,0,7);g.fill()}
+ if(fx.id=='cerah'||fx.id=='senja'){let sx=fx.id=='senja'?W*.18:W*.82,sy=fx.id=='senja'?H*.42:H*.16;
+  let sg=g.createRadialGradient(sx,sy,4,sx,sy,110*(W/960));sg.addColorStop(0,fx.id=='senja'?'#ffb703ee':'#fff7ae');sg.addColorStop(1,'#ffec8b00');g.fillStyle=sg;g.beginPath();g.arc(sx,sy,110*(W/960),0,7);g.fill();
+  g.fillStyle=fx.id=='senja'?'#ff9e2c':'#fff3a6';g.beginPath();g.arc(sx,sy,(fx.id=='senja'?36:30)*(W/960),0,7);g.fill()}
+ g.fillStyle=fx.id=='hujan'?'rgba(70,82,94,.75)':fx.id=='senja'?'rgba(255,170,140,.82)':fx.id=='malam'?'rgba(30,40,80,.6)':'rgba(255,255,255,.8)';
+ for(let i=0;i<6;i++){let x=((i*230+((now/(fx.id=='hujan'?90:600))%230))%(W+320))-160,y=H*(.07+(i%3)*.07),r=W/960;g.beginPath();g.ellipse(x,y,66*r,17*r,0,0,7);g.ellipse(x+44*r,y+8*r,46*r,13*r,0,0,7);g.ellipse(x-40*r,y+9*r,42*r,12*r,0,0,7);g.fill()}
+ // kamera orbit mengelilingi kereta
+ let yr=yaw*Math.PI/180,pr=pitch*Math.PI/180,dist=40/Math.max(POV_ZOOM_MIN,Math.min(POV_ZOOM_MAX,zoom));
+ let target=[0,2.1,-1-Math.cos(yr)*10],cam=[target[0]+Math.sin(yr)*Math.cos(pr)*dist,target[1]+Math.sin(pr)*dist,target[2]-Math.cos(yr)*Math.cos(pr)*dist];
+ let sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ let norm=a=>{let l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+ let cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ let fwd=norm(sub(target,cam)),right=norm(cross(fwd,[0,1,0])),up=cross(right,fwd),focal=700*(W/960);
+ let P=p=>{let v=sub(p,cam),zc=dot(v,fwd);return[W/2+focal*dot(v,right)/zc,H/2-focal*dot(v,up)/zc,zc,focal/Math.max(1,zc)]};
+ let horizonY=P([cam[0]+fwd[0]*400,0,cam[2]+fwd[2]*400])[1];horizonY=Math.max(0,Math.min(H,horizonY));
+ let gg=g.createLinearGradient(0,horizonY,0,H);gg.addColorStop(0,pal.grass);gg.addColorStop(1,pal.grass2);
+ g.fillStyle=gg;g.fillRect(0,horizonY,W,H-horizonY);
+ let faces=[];
+ let quad=(pts,normal,fill,tex)=>{let c=[0,1,2].map(i=>(pts[0][i]+pts[1][i]+pts[2][i]+pts[3][i])/4);
+  if(dot(normal,sub(cam,c))<=0)return;let pr2=pts.map(P);if(pr2.some(q=>q[2]<1.2))return;
+  faces.push({pts:pr2,depth:pr2.reduce((a,q)=>a+q[2],0)/4,fill:fill,tex:!!tex})};
+ let box=(x1,x2,y1,y2,z1,z2,cols,tex)=>{
+  quad([[x2,y2,z2],[x2,y2,z1],[x2,y1,z1],[x2,y1,z2]],[1,0,0],cols.side,tex);
+  quad([[x1,y2,z1],[x1,y2,z2],[x1,y1,z2],[x1,y1,z1]],[-1,0,0],cols.side,tex);
+  quad([[x1,y2,z2],[x2,y2,z2],[x2,y1,z2],[x1,y1,z2]],[0,0,1],cols.front,tex);
+  quad([[x2,y2,z1],[x1,y2,z1],[x1,y1,z1],[x2,y1,z1]],[0,0,-1],cols.back,tex);
+  quad([[x1,y2,z1],[x2,y2,z1],[x2,y2,z2],[x1,y2,z2]],[0,1,0],cols.roof,false)};
+ let items=[]; // lingkaran/garis/teks yang digambar sesuai kedalaman
+ let disc=(p,r,fill,normal)=>{if(normal&&dot(normal,sub(cam,p))<=0)return;let q=P(p);if(q[2]<1.2)return;items.push({depth:q[2],draw:()=>{g.fillStyle=fill;g.beginPath();g.ellipse(q[0],q[1],Math.max(1.5,r*q[3]),Math.max(1.5,r*q[3]),0,0,7);g.fill()}})};
+ // tanah, balas, bantalan, rel
+ for(let z=-70;z<70;z+=10){quad([[-3.4,.03,z+10],[3.4,.03,z+10],[3.4,.03,z],[-3.4,.03,z]],[0,1,0],'#8a7f72',false);
+  for(let rx of[-.78,.78])quad([[rx-.09,.09,z+10],[rx+.09,.09,z+10],[rx+.09,.09,z],[rx-.09,.09,z]],[0,1,0],'#c7ced6',false)}
+ for(let z=-64;z<=64;z+=2.4)quad([[-1.7,.05,z+.5],[1.7,.05,z+.5],[1.7,.05,z-.5],[-1.7,.05,z-.5]],[0,1,0],'#5b4632',false);
+ // pohon + tiang lampu pinggir rel
+ for(let tp of[[-10,-20],[11,-8],[-12,6],[10,22],[-9,34],[13,-32],[-14,-38],[15,38]]){
+  let base=P([tp[0],0,tp[1]]);if(base[2]<2)continue;let sc=base[3];
+  items.push({depth:base[2],draw:()=>{g.fillStyle='#5b4632';g.fillRect(base[0]-sc*.09,base[1]-sc*1.5,sc*.18,sc*1.5);
+   g.fillStyle=fx.id=='malam'?'#1d3a28':'#2e7d46';for(let o of[[0,-2.5,1.25],[-.8,-1.9,.9],[.8,-1.9,.9]]){g.beginPath();g.arc(base[0]+o[0]*sc,base[1]+o[1]*sc,o[2]*sc,0,7);g.fill()}}})}
+ for(let lp of[[-4.6,-16],[4.6,0],[-4.6,16],[4.6,30]]){
+  let base=P([lp[0],0,lp[1]]),top=P([lp[0],5.4,lp[1]]);if(base[2]<2)continue;
+  items.push({depth:base[2],draw:()=>{g.strokeStyle='#263238';g.lineWidth=Math.max(2,base[3]*.1);g.beginPath();g.moveTo(base[0],base[1]);g.lineTo(top[0],top[1]);g.stroke();
+   if(fx.id=='malam'||fx.id=='senja'||fx.id=='hujan'){let gl=g.createRadialGradient(top[0],top[1],1,top[0],top[1],top[3]*1.6);gl.addColorStop(0,'#ffe9a8cc');gl.addColorStop(1,'#ffe9a800');g.fillStyle=gl;g.beginPath();g.arc(top[0],top[1],top[3]*1.6,0,7);g.fill()}
+   g.fillStyle='#fff3b0';g.beginPath();g.arc(top[0],top[1],Math.max(2,top[3]*.16),0,7);g.fill()}})}
+ // ===== KERETA: lokomotif di DEPAN (+z), gerbong tengah, gerbong belakang =====
+ let bodyCols={side:shade(t.color,.92),front:shade(t.color,1.08),back:shade(t.color,1.02),roof:'#d7dde3'};
+ let car=(z1,z2,isLoco)=>{
+  box(-1.5,1.5,.72,3.72,z1,z2,bodyCols,true);
+  box(-1.32,1.32,3.72,4.06,z1+.25,z2-.25,{side:'#aeb8c2',front:'#c3ccd5',back:'#c3ccd5',roof:'#e3e8ed'},false);
+  for(let s of[1,-1]){let sx=s*1.515,n=[s,0,0];
+   let sq=(y1,y2,zz1,zz2,fill)=>quad(s>0?[[sx,y2,zz2],[sx,y2,zz1],[sx,y1,zz1],[sx,y1,zz2]]:[[sx,y2,zz1],[sx,y2,zz2],[sx,y1,zz2],[sx,y1,zz1]],n,fill,false);
+   sq(1.32,1.78,z1+.2,z2-.2,'#f8fafc');sq(1.78,1.96,z1+.2,z2-.2,'#f7c948');sq(.72,1.05,z1+.2,z2-.2,shade(t.color,.55));
+   let nw=isLoco?3:6;for(let i=0;i<nw;i++){let wz=z1+1.1+i*((z2-z1-2.2)/nw),ww=(z2-z1-2.2)/nw-.55;
+    sq(2.34,3.28,wz,wz+ww,pal.win);sq(2.85,3.2,wz+.08,wz+ww*.55,'rgba(159,216,239,.55)')}
+   for(let dz of[z1+.55,z2-1.35])sq(1.0,3.35,dz,dz+.8,shade(t.color,.72))}
+  // bogie + roda
+  for(let bz of[z1+1.1,z2-3.3]){box(-1.22,1.22,.1,.78,bz,bz+2.2,{side:'#15181d',front:'#15181d',back:'#15181d',roof:'#15181d'},false);
+   if(Math.abs(Math.sin(yr))>.3)for(let s of[1,-1])for(let wz of[bz+.5,bz+1.7])disc([s*1.26,.42,wz],.34,'#0b0d10',[s,0,0])}
+  if(isLoco){let p1=P([0,4.06,z1+4]),p2=P([0,5.55,z1+6]),p3=P([0,4.06,z1+8]),q1=P([-.85,5.62,z1+6]),q2=P([.85,5.62,z1+6]);
+   items.push({depth:(p1[2]+p3[2])/2,draw:()=>{g.strokeStyle='#22262c';g.lineWidth=Math.max(2,W/480);g.beginPath();g.moveTo(p1[0],p1[1]);g.lineTo(p2[0],p2[1]);g.lineTo(p3[0],p3[1]);g.moveTo(q1[0],q1[1]);g.lineTo(q2[0],q2[1]);g.stroke()}})}
+  else for(let i=0;i<3;i++){let az=z1+2.2+i*3.6;box(-.75,.75,4.06,4.4,az,az+2.2,{side:'#98a4b0',front:'#c3ccd5',back:'#c3ccd5',roof:'#d7dde3'},false)}
+ };
+ car(-22,-10.5,false);car(-9.5,2.5,false);car(3.5,16,true);
+ // hidung lokomotif (tampak DEPAN): moncong meruncing + kaca depan + lampu utama
+ quad([[-1.1,2.3,18.7],[1.1,2.3,18.7],[1.5,3.15,16],[-1.5,3.15,16]],[0,.45,1],shade(t.color,.85),true);
+ quad([[1.1,2.3,18.7],[1.1,.72,18.7],[1.5,.72,16],[1.5,3.15,16]],[1,0,.45],shade(t.color,.9),true);
+ quad([[-1.5,3.15,16],[-1.5,.72,16],[-1.1,.72,18.7],[-1.1,2.3,18.7]],[-1,0,.45],shade(t.color,.9),true);
+ quad([[-1.1,2.3,18.72],[1.1,2.3,18.72],[1.1,.72,18.72],[-1.1,.72,18.72]],[0,0,1],shade(t.color,1.1),true);
+ quad([[-.98,3.55,16.03],[.98,3.55,16.03],[.98,2.72,16.03],[-.98,2.72,16.03]],[0,0,1],pal.win,false);
+ quad([[-.98,3.55,16.05],[0,3.55,16.05],[0,2.72,16.05],[-.98,2.72,16.05]],[0,0,1],'rgba(159,216,239,.5)',false);
+ quad([[-1.1,1.32,18.75],[1.1,1.32,18.75],[1.1,1.78,18.75],[-1.1,1.78,18.75]],[0,0,1],'#f8fafc',false);
+ for(let lx of[-.72,.72]){disc([lx,1.02,18.78],.21,'#fff7ae',[0,0,1]);
+  if(fx.id=='malam'||fx.id=='senja'||fx.id=='hujan'){let q=P([lx,1.02,18.8]);if(q[2]>1.2&&dot([0,0,1],sub(cam,[lx,1,18.8]))>0)
+   items.push({depth:q[2]-.1,draw:()=>{let gl=g.createRadialGradient(q[0],q[1],1,q[0],q[1],q[3]*2.4);gl.addColorStop(0,'#fff2a8dd');gl.addColorStop(1,'#fff2a800');g.fillStyle=gl;g.beginPath();g.arc(q[0],q[1],q[3]*2.4,0,7);g.fill()}})}}
+ // wajah belakang: jendela, pintu, lampu merah, nama kereta
+ quad([[.95,3.3,-22.03],[-.95,3.3,-22.03],[-.95,2.4,-22.03],[.95,2.4,-22.03]],[0,0,-1],pal.win,false);
+ quad([[.42,3.35,-22.05],[-.42,3.35,-22.05],[-.42,.85,-22.05],[.42,.85,-22.05]],[0,0,-1],shade(t.color,.78),false);
+ quad([[1.5,1.78,-22.04],[-1.5,1.78,-22.04],[-1.5,1.32,-22.04],[1.5,1.32,-22.04]],[0,0,-1],'#f8fafc',false);
+ for(let lx of[-1.18,1.18])disc([lx,1.05,-22.08],.19,'#ff1744',[0,0,-1]);
+ let labelAt=(p,normal,text)=>{if(dot(normal,sub(cam,p))<=2)return;let q=P(p);if(q[2]<1.2)return;
+  items.push({depth:q[2]-.1,draw:()=>{g.fillStyle='#fff';g.font='bold '+Math.max(10,Math.min(44,q[3]*.5))+'px Arial';g.textAlign='center';g.fillText(text,q[0],q[1])}})};
+ labelAt([0,2.15,-22.1],[0,0,-1],t.name.toUpperCase());
+ labelAt([0,2.02,18.8],[0,0,1],t.name.toUpperCase());
+ // gambar semua bidang dari jauh ke dekat (painter)
+ let all=faces.map(fc=>({depth:fc.depth,draw:()=>drawPovFace(g,fc)})).concat(items).sort((a,b)=>b.depth-a.depth);
+ all.forEach(o=>o.draw());
+ // efek cuaca/waktu di atas POV
+ if(fx.id=='hujan'){g.strokeStyle='rgba(205,228,255,.72)';g.lineWidth=2;for(let i=0;i<130;i++){let x=(i*53+now/6)%(W+40)-20,y=(i*37+now/3.2)%H;g.beginPath();g.moveTo(x,y);g.lineTo(x-12,y+30);g.stroke()}
+  g.strokeStyle='rgba(220,240,255,.5)';for(let i=0;i<22;i++){let x=(i*97+now/11)%W,y=H*.8+hash(i*4+Math.floor(now/260))*H*.16;g.beginPath();g.ellipse(x,y,9+hash(i)*12,2.6,0,0,7);g.stroke()}}
+ if(fx.id=='kabut'){let fg=g.createLinearGradient(0,H*.2,0,H);fg.addColorStop(0,'rgba(226,236,240,.85)');fg.addColorStop(.5,'rgba(226,236,240,.5)');fg.addColorStop(1,'rgba(226,236,240,.1)');g.fillStyle=fg;g.fillRect(0,0,W,H);
+  for(let i=0;i<8;i++){let x=((i*230-now/60)%(W+240)+W+240)%(W+240)-120;g.fillStyle='rgba(240,247,250,.35)';g.beginPath();g.ellipse(x,H*(.44+(i%3)*.1),190*(W/960),34*(W/960),0,0,7);g.fill()}}
+ if(fx.id=='malam'){g.fillStyle='rgba(8,14,48,.18)';g.fillRect(0,0,W,H)}
+ if(fx.id=='senja'){g.fillStyle='rgba(255,122,40,.12)';g.fillRect(0,0,W,H)}
+ let vg=g.createRadialGradient(W/2,H/2,W*.32,W/2,H/2,W*.68);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#00000044');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ let corners=[[-1.5,.7,-22],[1.5,3.7,-22],[-1.5,.7,18.7],[1.5,3.7,18.7],[-1.5,2,-1],[1.5,2,-1]].map(P);
+ let clampX=q=>Math.max(-1500,Math.min(2500,q[0]));let span=Math.max(...corners.map(clampX))-Math.min(...corners.map(clampX));
+ return{view:povViewName(yaw,pitch),faces:all.length,span:span};
+}
+function drawPovFace(g,fc){
+ let pts=fc.pts;
+ if(fc.tex&&typeof trainPhotoImg!=='undefined'&&trainPhotoImg&&trainPhotoImg.complete&&(trainPhotoImg.naturalWidth||trainPhotoImg.width)){
+  // foto pemain dipetakan mengikuti perspektif bidang (grid affine)
+  let iw=trainPhotoImg.naturalWidth||trainPhotoImg.width,ih=trainPhotoImg.naturalHeight||trainPhotoImg.height;
+  let NX=8,NY=4,lerp=(a,b,k)=>[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];
+  let at=(u,v)=>lerp(lerp(pts[0],pts[1],u),lerp(pts[3],pts[2],u),v);
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){
+   let p00=at(i/NX,j/NY),p10=at((i+1)/NX,j/NY),p01=at(i/NX,(j+1)/NY);
+   let sx=iw*i/NX,sy=ih*j/NY,sw=iw/NX,sh=ih/NY;
+   g.save();g.setTransform((p10[0]-p00[0])/sw,(p10[1]-p00[1])/sw,(p01[0]-p00[0])/sh,(p01[1]-p00[1])/sh,p00[0],p00[1]);
+   g.drawImage(trainPhotoImg,sx,sy,sw,sh,-.6,-.6,sw+1.2,sh+1.2);g.restore()}
+  g.fillStyle='rgba(0,0,0,.10)';g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();
+ }else{
+  g.fillStyle=fc.fill;g.beginPath();pts.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fill();
+ }
+}
+function renderPov(){
+ let c=$('povCanvas');if(!c)return;
+ let r=drawPovTo(c.getContext('2d'),c.width,c.height,povYaw,povPitch,povZoom);
+ let lbl='🎥 POV '+r.view+' • 🔍 '+Math.round(povZoom*100)+'%';
+ if($('showMainLabel').textContent!=lbl)$('showMainLabel').textContent=lbl;
+ let sl=$('povZoom');if(sl&&document.activeElement!=sl)sl.value=Math.round(povZoom*100);
+ document.querySelectorAll('.showThumb').forEach((e,j)=>{let a=PHOTO_ANGLES[j];
+  let dy=Math.abs(((povYaw-a.yaw+540)%360)-180);e.classList.toggle('sel',dy<9&&Math.abs(povPitch-a.pitch)<12)});
+ povDirty=false;
+}
+function povClampZoom(){povZoom=Math.max(POV_ZOOM_MIN,Math.min(POV_ZOOM_MAX,povZoom))}
+function povZoomStep(mult){povZoom*=mult;povClampZoom();renderPov()}
+function povReset(){povYaw=135;povPitch=12;povZoom=1.1;renderPov()}
+function selectShowcase(i){showcaseSel=i;let a=PHOTO_ANGLES[i];povYaw=a.yaw;povPitch=a.pitch;povZoom=a.zoom;renderPov()}
 function showPhotoShowcase(){
  if(trainPhoto&&(!trainPhotoImg||!trainPhotoImg.complete)){loadTrainPhoto(()=>showPhotoShowcase());return}
  paused=true;keys={};
  $('showTitle').textContent=trainPhoto?'✅ Foto sudah nempel di kereta!':'👀 Ini skin kereta kamu!';
  $('showEffects').innerHTML=PHOTO_EFFECTS.map((e,i)=>`<button class="showEffect" onclick="selectPhotoEffect(${i})" aria-label="Efek ${e.label}"><b>${e.icon}</b>${e.label}</button>`).join('');
- captureShowcase();selectShowcase(0);$('photoShowcase').classList.add('open');
+ captureShowcase();$('photoShowcase').classList.add('open');povDirty=true;renderPov();
 }
 function captureShowcase(){
- showcaseShots=PHOTO_ANGLES.map(a=>{previewCam=a;draw();return cv.toDataURL('image/png')});
- previewCam=null;draw();
+ showcaseShots=PHOTO_ANGLES.map(a=>{let c=document.createElement('canvas');c.width=384;c.height=216;
+  drawPovTo(c.getContext('2d'),384,216,a.yaw,a.pitch,a.zoom);return c.toDataURL('image/png')});
  let fx=PHOTO_EFFECTS[showcaseEffect];
- let skin=trainPhoto?'skin foto kamu 📷':trainColor?'skin warna cat 🎨':'warna bawaan kereta';$('showSub').textContent='Kereta '+TRAINS[selTrain].name+' punya '+playerName()+' • '+skin+' • efek '+fx.icon+' '+fx.label+' — pilih efek, ketuk sudut untuk memperbesar, lalu foto/download.';
+ let skin=trainPhoto?'skin foto kamu 📷':trainColor?'skin warna cat 🎨':'warna bawaan kereta';
+ $('showSub').textContent='Kereta '+TRAINS[selTrain].name+' punya '+playerName()+' • '+skin+' • efek '+fx.icon+' '+fx.label+' — geser buat muter POV sampai tampak DEPAN, cubit/➕➖ buat zoom in-out, lalu foto/download.';
  $('showThumbs').innerHTML=showcaseShots.map((src,i)=>`<button class="showThumb" onclick="selectShowcase(${i})"><img src="${src}" alt="${PHOTO_ANGLES[i].label} efek ${fx.label}"><span>${PHOTO_ANGLES[i].label}</span></button>`).join('');
  document.querySelectorAll('.showEffect').forEach((e,j)=>e.classList.toggle('sel',j==showcaseEffect));
- selectShowcase(showcaseSel||0);
+ renderPov();
 }
 function selectPhotoEffect(i){showcaseEffect=i;captureShowcase()}
 function closePhotoShowcase(){$('photoShowcase').classList.remove('open');if(!$('settings').classList.contains('open'))paused=false}
@@ -854,18 +1016,41 @@ function downloadShot(url,name){
  let a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 function saveShowcaseShot(all){
- if(!showcaseShots.length)return;
- if(!all){downloadShot(showcaseShots[showcaseSel],'jelajah-rel-jawa-kereta-foto-'+PHOTO_EFFECTS[showcaseEffect].id+'-'+(showcaseSel+1)+'.png');return}
- let out=document.createElement('canvas');out.width=1920;out.height=1180;let c=out.getContext('2d');
- c.fillStyle='#071d36';c.fillRect(0,0,1920,1180);c.fillStyle='#fff';c.font='bold 52px Arial';c.textAlign='center';
- c.fillText('🚂 Jelajah Rel Jawa — Kereta Foto '+playerName()+' • '+PHOTO_EFFECTS[showcaseEffect].icon+' '+PHOTO_EFFECTS[showcaseEffect].label,960,72);
- let loaded=0;showcaseShots.forEach((src,i)=>{let im=new Image();im.onload=()=>{let x=40+(i%2)*940,y=105+Math.floor(i/2)*520;
-  c.drawImage(im,x,y,900,506);c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(x,y,900,506);
-  c.fillStyle='rgba(6,24,44,.85)';c.fillRect(x+18,y+442,430,48);c.fillStyle='#fff';c.font='bold 30px Arial';c.textAlign='left';
-  c.fillText(PHOTO_ANGLES[i].label,x+36,y+476);
-  if(++loaded==showcaseShots.length)downloadShot(out.toDataURL('image/png'),'jelajah-rel-jawa-kereta-foto-'+PHOTO_EFFECTS[showcaseEffect].id+'-4-sudut.png')};im.src=src});
+ let fx=PHOTO_EFFECTS[showcaseEffect];
+ if(!all){renderPov();downloadShot($('povCanvas').toDataURL('image/png'),'jelajah-rel-jawa-kereta-foto-'+fx.id+'-pov.png');return}
+ let out=document.createElement('canvas');out.width=1920;out.height=1240;let c=out.getContext('2d');
+ c.fillStyle='#071d36';c.fillRect(0,0,1920,1240);c.fillStyle='#fff';c.font='bold 52px Arial';c.textAlign='center';
+ c.fillText('🚂 Jelajah Rel Jawa — Kereta Foto '+playerName()+' • '+fx.icon+' '+fx.label,960,72);
+ PHOTO_ANGLES.forEach((a,i)=>{let shot=document.createElement('canvas');shot.width=900;shot.height=506;
+  drawPovTo(shot.getContext('2d'),900,506,a.yaw,a.pitch,a.zoom);
+  let x=30+(i%3)*630,y=105+Math.floor(i/3)*565,w=610,h=343;
+  c.drawImage(shot,x,y,w,h);c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(x,y,w,h);
+  c.fillStyle='rgba(6,24,44,.85)';c.fillRect(x+14,y+h-58,360,44);c.fillStyle='#fff';c.font='bold 28px Arial';c.textAlign='left';
+  c.fillText(a.label,x+30,y+h-27)});
+ downloadShot(out.toDataURL('image/png'),'jelajah-rel-jawa-kereta-foto-'+fx.id+'-semua-sudut.png');
 }
-let last=performance.now(),frame=0;function loop(now){requestAnimationFrame(loop);if(document.hidden)return;frame++;if(!S&&frame%3)return;let dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw()}
+// kontrol POV: geser 1 jari muter, cubit 2 jari zoom, roda mouse zoom, slider zoom
+let povPointers=new Map(),povPinchD=0;
+function initPov(){
+ let c=$('povCanvas');if(!c)return;
+ c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);povPointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(povPointers.size==2){let p=[...povPointers.values()];povPinchD=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1])}});
+ c.addEventListener('pointermove',e=>{
+  if(!povPointers.has(e.pointerId))return;let prev=povPointers.get(e.pointerId);
+  povPointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(povPointers.size==1){povYaw=(povYaw+(e.clientX-prev[0])*.38+360)%360;
+   povPitch=Math.max(3,Math.min(74,povPitch+(e.clientY-prev[1])*.28));renderPov()}
+  else if(povPointers.size==2){let p=[...povPointers.values()],d=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);
+   if(povPinchD>0&&d>0){povZoom*=d/povPinchD;povClampZoom()}povPinchD=d;renderPov()}
+ });
+ let end=e=>{povPointers.delete(e.pointerId);if(povPointers.size<2)povPinchD=0};
+ c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+ c.addEventListener('wheel',e=>{e.preventDefault();povZoom*=e.deltaY<0?1.12:1/1.12;povClampZoom();renderPov()},{passive:false});
+ c.addEventListener('dblclick',()=>povReset());
+ let sl=$('povZoom');if(sl)sl.addEventListener('input',()=>{povZoom=sl.value/100;povClampZoom();renderPov()});
+}
+if(typeof document!=='undefined')initPov();
+let last=performance.now(),frame=0;function loop(now){requestAnimationFrame(loop);if(document.hidden)return;frame++;if($('photoShowcase').classList.contains('open')&&(povDirty||PHOTO_EFFECTS[showcaseEffect].id=='hujan'))renderPov();if(!S&&frame%3)return;let dt=Math.min(.05,(now-last)/1000);last=now;step(dt);draw()}
 function bind(id,key){let e=$(id);['pointerdown','touchstart'].forEach(ev=>e.addEventListener(ev,x=>{x.preventDefault();ensureAudio();keys[key]=true}));['pointerup','pointerleave','touchend'].forEach(ev=>e.addEventListener(ev,()=>keys[key]=false))}
 $('sound').onchange=$('music').onchange=()=>{ensureAudio();if(audio&&audio.state=='suspended')audio.resume()};bind('gas','gas');$('cam').onclick=()=>{camMode=(camMode+1)%3;$('msg').textContent=CAMNAMES[camMode]};$('fx').onclick=cycleWeather;bind('brake','brake');$('horn').onclick=horn;$('start').onclick=startLeg;$('nextBtn').onclick=startLeg;
 $('photoInput').onchange=e=>{handlePhotoUpload(e.target.files&&e.target.files[0]);e.target.value=''};
@@ -873,7 +1058,8 @@ $('playerName').addEventListener('keydown',e=>{if(e.key=='Enter')savePlayerName(
 $('settingsBtn').onclick=()=>{paused=true;keys={};$('settings').classList.add('open')};
 $('closeSettings').onclick=()=>{paused=false;$('settings').classList.remove('open')};
 addEventListener('keydown',e=>{if(e.key=='Escape'){if($('photoShowcase').classList.contains('open'))closePhotoShowcase();else $('closeSettings').onclick()}});
-addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key=='ArrowUp'||e.key=='w')keys.gas=true;if(e.key=='ArrowDown'||e.key=='s')keys.brake=true;if(e.key==' '){e.preventDefault();horn()}if(e.key=='t'||e.key=='T')cycleWeather();if(e.key=='c'||e.key=='C'){camMode=(camMode+1)%3;$('msg').textContent=CAMNAMES[camMode]}});
+addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if($('photoShowcase').classList.contains('open')){if(e.key=='ArrowLeft'){povYaw=(povYaw+9)%360;renderPov()}else if(e.key=='ArrowRight'){povYaw=(povYaw+351)%360;renderPov()}else if(e.key=='ArrowUp'){povPitch=Math.min(74,povPitch+5);renderPov()}else if(e.key=='ArrowDown'){povPitch=Math.max(3,povPitch-5);renderPov()}else if(e.key=='+'||e.key=='=')povZoomStep(1.2);else if(e.key=='-'||e.key=='_')povZoomStep(1/1.2);e.preventDefault();return}if(e.key=='ArrowUp'||e.key=='w')keys.gas=true;if(e.key=='ArrowDown'||e.key=='s')keys.brake=true;if(e.key==' '){e.preventDefault();horn()}if(e.key=='t'||e.key=='T')cycleWeather();if(e.key=='c'||e.key=='C'){camMode=(camMode+1)%3;$('msg').textContent=CAMNAMES[camMode]}});
 addEventListener('keyup',e=>{if(e.key=='ArrowUp'||e.key=='w')keys.gas=false;if(e.key=='ArrowDown'||e.key=='s')keys.brake=false});
 async function dlApk(e){e.preventDefault();try{let r=await fetch('jelajah-rel-jawa.apk.b64.txt');if(!r.ok)throw 0;let b=atob((await r.text()).trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);let u=URL.createObjectURL(new Blob([a],{type:'application/vnd.android.package-archive'})),l=document.createElement('a');l.href=u;l.download='jelajah-rel-jawa.apk';l.click()}catch(_){alert('APK tersedia di versi web Jelajah Rel Jawa.')}return false}
 if(location.protocol=='file:')$('apk').style.display='none';
