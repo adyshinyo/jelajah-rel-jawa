@@ -137,18 +137,18 @@ const TRAINS=[
 {name:'Wisata Panorama',icon:'🌄',color:'#ef476f',speed:112,acc:60,stab:95,cap:55,eff:80,cost:1200},
 {name:'Express Unggulan',icon:'⚡',color:'#7209b7',speed:165,acc:100,stab:92,cap:70,eff:55,cost:2000}];
 const STATIONS=[
-{name:'Gambir',region:'Jakarta Urban',scene:'city',x:6,y:35,scale:[0,2,4,7,9],tempo:132,wave:'square'},
-{name:'Jatinegara',region:'Jakarta Urban',scene:'city',x:13,y:55,scale:[0,2,4,7,9],tempo:128,wave:'square'},
-{name:'Bandung',region:'Jawa Barat Pegunungan',scene:'mountain',x:24,y:72,scale:[0,2,5,7,9],tempo:104,wave:'triangle'},
-{name:'Cirebon',region:'Pesisir Utara',scene:'coast',x:38,y:30,scale:[0,3,5,7,10],tempo:112,wave:'sine'},
-{name:'Parujakan',region:'Pesisir Utara Cirebon',scene:'coast',x:44,y:48,scale:[0,3,5,7,10],tempo:108,wave:'sine'},
-{name:'Purwokerto',region:'Banyumas',scene:'mountain',x:52,y:68,scale:[0,2,4,6,9],tempo:100,wave:'triangle'},
-{name:'Yogyakarta Tugu',region:'Jawa Tengah Budaya',scene:'city',x:63,y:62,scale:[0,1,5,7,8],tempo:96,wave:'sine'},
-{name:'Solo Balapan',region:'Jawa Tengah',scene:'field',x:70,y:48,scale:[0,1,5,7,8],tempo:98,wave:'sine'},
-{name:'Semarang Tawang',region:'Pesisir Jawa Tengah',scene:'coast',x:66,y:25,scale:[0,2,5,7,9],tempo:110,wave:'triangle'},
-{name:'Malang',region:'Jawa Timur Pegunungan',scene:'mountain',x:84,y:68,scale:[0,3,5,8,10],tempo:102,wave:'triangle'},
-{name:'Surabaya Gubeng',region:'Jawa Timur Urban',scene:'city',x:90,y:38,scale:[0,2,4,7,11],tempo:124,wave:'square'},
-{name:'Banyuwangi',region:'Ujung Timur Jawa',scene:'coast',x:97,y:58,scale:[0,3,5,7,10],tempo:106,wave:'sine'}];
+{name:'Gambir',city:'Jakarta',landmark:'Monas',region:'Jakarta Urban',scene:'city',x:6,y:35,scale:[0,2,4,7,9],tempo:132,wave:'square'},
+{name:'Jatinegara',city:'Jakarta',landmark:'Stasiun Jatinegara',region:'Jakarta Urban',scene:'city',x:13,y:55,scale:[0,2,4,7,9],tempo:128,wave:'square'},
+{name:'Bandung',city:'Bandung',landmark:'Gedung Sate',region:'Jawa Barat Pegunungan',scene:'mountain',x:24,y:72,scale:[0,2,5,7,9],tempo:104,wave:'triangle'},
+{name:'Cirebon',city:'Cirebon',landmark:'Keraton Kasepuhan',region:'Pesisir Utara',scene:'coast',x:38,y:30,scale:[0,3,5,7,10],tempo:112,wave:'sine'},
+{name:'Parujakan',city:'Cirebon',landmark:'Gua Sunyaragi',region:'Pesisir Utara Cirebon',scene:'coast',x:44,y:48,scale:[0,3,5,7,10],tempo:108,wave:'sine'},
+{name:'Purwokerto',city:'Purwokerto',landmark:'Menara Teratai',region:'Banyumas',scene:'mountain',x:52,y:68,scale:[0,2,4,6,9],tempo:100,wave:'triangle'},
+{name:'Yogyakarta Tugu',city:'Yogyakarta',landmark:'Tugu Yogyakarta',region:'Jawa Tengah Budaya',scene:'city',x:63,y:62,scale:[0,1,5,7,8],tempo:96,wave:'sine'},
+{name:'Solo Balapan',city:'Solo',landmark:'Keraton Surakarta',region:'Jawa Tengah',scene:'field',x:70,y:48,scale:[0,1,5,7,8],tempo:98,wave:'sine'},
+{name:'Semarang Tawang',city:'Semarang',landmark:'Lawang Sewu',region:'Pesisir Jawa Tengah',scene:'coast',x:66,y:25,scale:[0,2,5,7,9],tempo:110,wave:'triangle'},
+{name:'Malang',city:'Malang',landmark:'Tugu Malang',region:'Jawa Timur Pegunungan',scene:'mountain',x:84,y:68,scale:[0,3,5,8,10],tempo:102,wave:'triangle'},
+{name:'Surabaya Gubeng',city:'Surabaya',landmark:'Tugu Pahlawan',region:'Jawa Timur Urban',scene:'city',x:90,y:38,scale:[0,2,4,7,11],tempo:124,wave:'square'},
+{name:'Banyuwangi',city:'Banyuwangi',landmark:'Patung Gandrung',region:'Ujung Timur Jawa',scene:'coast',x:97,y:58,scale:[0,3,5,7,10],tempo:106,wave:'sine'}];
 let selChar=1,selTrain=0,leg=0,total=+localStorage.getItem('jrjPoints')||0;
 let trainColor=localStorage.getItem('jrjColor')||'',paused=false;
 const TRAINCOLORS=['','#e63946','#f3722c','#ffb703','#06d6a0','#118ab2','#4361ee','#7209b7','#ef476f','#111111','#f8f9fa'];
@@ -163,7 +163,7 @@ function renderMenu(){
  $('start').textContent=leg<STATIONS.length-1?'▶ MULAI — BERANGKAT DARI '+STATIONS[leg].name.toUpperCase()+' KE '+STATIONS[leg+1].name.toUpperCase():'🏆 JELAJAH JAWA SELESAI';
  $('points').textContent='⭐ Total poin: '+total+' — selesaikan rute untuk membuka kereta baru. Kereta bisa diganti di menu sebelum tiap leg/stasiun besar.';
  $('colors').innerHTML=TRAINCOLORS.map(c=>`<button class="swatch ${c==trainColor?'sel':''}" title="${c?'Warna '+c:'Warna bawaan kereta'}" style="background:${c||'linear-gradient(45deg,#e63946,#ffb703,#06d6a0,#118ab2,#7209b7)'}" onclick="setTrainColor('${c}')">${c?'':'↺'}</button>`).join('');
- $('map').innerHTML='<svg width="100%" height="150" style="position:absolute;inset:0"><polyline fill="none" stroke="#e63946" stroke-width="5" stroke-dasharray="9 7" points="'+STATIONS.map(s=>s.x*9+','+s.y*1.5).join(' ')+'"/></svg>'+STATIONS.map((s,i)=>`<div class="dot ${i<leg?'done':i==leg?'now':''}" style="left:${s.x}%;top:${s.y}%"><i></i>${s.name}</div>`).join('');
+ $('map').innerHTML='<svg width="100%" height="150" style="position:absolute;inset:0"><polyline fill="none" stroke="#e63946" stroke-width="5" stroke-dasharray="9 7" points="'+STATIONS.map(s=>s.x*9+','+s.y*1.5).join(' ')+'"/></svg>'+STATIONS.map((s,i)=>`<div class="dot ${i<leg?'done':i==leg?'now':''}" style="left:${s.x}%;top:${s.y}%"><i></i>${s.name}<br><small style="font-weight:600">📍 ${s.landmark||''}</small></div>`).join('');
 }
 function setTrainColor(c){trainColor=c;localStorage.setItem('jrjColor',c);renderMenu();$('msg').textContent=c?'🎨 Warna kereta diganti!':'🎨 Warna bawaan kereta dipakai lagi.'}
 function pickTrain(i){if(total>=TRAINS[i].cost){selTrain=i;renderMenu()}else $('msg').textContent='🔒 Kereta itu butuh '+TRAINS[i].cost+' poin.'}
@@ -365,7 +365,7 @@ function startLeg(){
  let from=STATIONS[leg],to=STATIONS[leg+1];if(!to){$('msg').textContent='🏆 Seluruh Jawa selesai! Total poin '+total;return}
  let weather=WEATHERS[leg%WEATHERS.length];S={pos:0,speed:0,throttle:0,comfort:100,energy:100,score:0,tickets:0,time:0,target:78,done:false,horned:false,weather,rain:weather=='hujan',clock:LEGCLOCK[leg%LEGCLOCK.length],signal:leg%2?'yellow':'green',collected:new Set(),from,to};
  document.body.classList.add('playing');$('hud').style.display='flex';$('controls').style.display='flex';$('celebrate').style.display='none';
- $('msg').textContent=`${CHARS[selChar].name} berangkat: ${from.name} → ${to.name} • ${phaseLabel(S.clock)} ${clockLabel(S.clock)} • ${WICON[S.weather]}`;
+ $('msg').textContent=`${CHARS[selChar].name} berangkat: ${from.name} → ${to.name} • ${phaseLabel(S.clock)} ${clockLabel(S.clock)} • ${WICON[S.weather]} • 📍 ${to.city}: ${to.landmark}`;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function finish(overshoot){
@@ -399,6 +399,142 @@ function step(dt){
 let camMode=0;const CAMNAMES=['🎥 Kamera 3D: Kejar ¾','🎥 Kamera 3D: Belakang','🎥 Kamera 3D: Kabin Masinis'];
 function shade(hex,f){let n=parseInt(hex.slice(1),16),r=Math.min(255,((n>>16)&255)*f),g=Math.min(255,((n>>8)&255)*f),b=Math.min(255,(n&255)*f);return `rgb(${r|0},${g|0},${b|0})`}
 function hash(n){let x=Math.sin(n*127.1)*43758.5453;return x-Math.floor(x)}
+// ===== v3.3 LANDMARK KOTA: ciri khas tiap daerah biar tahu lagi di mana =====
+// Awal leg landmark kota asal besar lalu mengecil; sesudahnya landmark kota
+// tujuan muncul dan membesar saat mendekat. Selalu ada label nama daerahnya.
+const LANDMARKS={
+ 'Gambir':{city:'Jakarta',name:'Monas',type:'monas'},
+ 'Jatinegara':{city:'Jakarta',name:'Stasiun Jatinegara',type:'jatinegara'},
+ 'Bandung':{city:'Bandung',name:'Gedung Sate',type:'gedungsate'},
+ 'Cirebon':{city:'Cirebon',name:'Keraton Kasepuhan',type:'kasepuhan'},
+ 'Parujakan':{city:'Cirebon',name:'Gua Sunyaragi',type:'sunyaragi'},
+ 'Purwokerto':{city:'Purwokerto',name:'Menara Teratai',type:'teratai'},
+ 'Yogyakarta Tugu':{city:'Yogyakarta',name:'Tugu Yogyakarta',type:'tugujogja'},
+ 'Solo Balapan':{city:'Solo',name:'Keraton Surakarta',type:'keratonsolo'},
+ 'Semarang Tawang':{city:'Semarang',name:'Lawang Sewu',type:'lawangsewu'},
+ 'Malang':{city:'Malang',name:'Tugu Malang',type:'tugumalang'},
+ 'Surabaya Gubeng':{city:'Surabaya',name:'Tugu Pahlawan',type:'tugupahlawan'},
+ 'Banyuwangi':{city:'Banyuwangi',name:'Patung Gandrung',type:'gandrung'}};
+function drawLandmark(stName,prefix,scale,bend,nightF){
+ let lm=LANDMARKS[stName];if(!lm)return;
+ let cx=168-bend*.28,base=246,k=scale;
+ let X=d=>cx+d*k,Y=d=>base-d*k,W=d=>d*k;
+ let rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(X(x),Y(y+h),W(w),W(h))};
+ let poly=(pts,c)=>{ctx.fillStyle=c;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();ctx.fill()};
+ let tri=(x1,y1,x2,y2,x3,y3,c)=>poly([[x1,y1],[x2,y2],[x3,y3]],c);
+ let circ=(x,y,r,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.arc(X(x),Y(y),W(r),0,7);ctx.fill()};
+ let ell=(x,y,rx,ry,c)=>{ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(X(x),Y(y),W(rx),W(ry),0,0,7);ctx.fill()};
+ let win=nightF>.3?'#ffd98a':'#274b63';
+ let arches=(x0,y,n,dx,w,h,c)=>{for(let i=0;i<n;i++){rect(x0+i*dx,y,w,h,c);circ(x0+i*dx+w/2,y+h,w/2,c)}};
+ let tree=(x,y,r)=>{rect(x-3,0,6,y,'#6b4a2b');circ(x,y+r*.7,r,'#2e7d32');circ(x-r*.55,y+r*.35,r*.65,'#43a047');circ(x+r*.55,y+r*.35,r*.65,'#388e3c')};
+ ell(0,0,106,9,'#3e7d46');ell(0,2,90,7,'#4c9955');
+ switch(lm.type){
+ case 'monas':
+  poly([[-62,0],[62,0],[38,18],[-38,18]],'#d8c9a3');rect(-38,18,76,8,'#b8a67e');
+  poly([[-13,26],[13,26],[7,138],[-7,138]],'#e8e2d2');poly([[0,26],[13,26],[7,138],[0,138]],'#cfc6ae');
+  rect(-16,138,32,9,'#a89878');
+  if(nightF>.25)ell(0,160,26,26,'rgba(255,183,3,.35)');
+  ell(0,159,10,15,'#ffb703');tri(-8,147,8,147,0,177,'#fb8500');
+  ell(0,4,48,6,'#7dd3fc');tree(-82,20,17);tree(82,20,17);break;
+ case 'jatinegara':
+  rect(-88,0,176,52,'#f3e5cf');poly([[-96,52],[96,52],[70,74],[-70,74]],'#8e4a32');
+  rect(-20,52,40,44,'#f8ecd8');tri(-27,96,27,96,0,124,'#7c3f2a');
+  circ(0,82,11,'#ffffff');rect(-1.5,82,3,8,'#1f2937');rect(0,80.5,7,3,'#1f2937');
+  arches(-78,10,7,22,13,28,win);rect(-9,0,18,34,'#5b3a24');circ(0,34,9,'#5b3a24');
+  rect(-96,0,192,6,'#9aa5b1');break;
+ case 'gedungsate':
+  rect(-92,0,184,44,'#f5efe0');poly([[-98,44],[98,44],[80,58],[-80,58]],'#6b4f35');
+  rect(-34,0,68,72,'#faf5e8');poly([[-42,72],[42,72],[30,86],[-30,86]],'#5b4230');
+  rect(-24,86,48,16,'#faf5e8');poly([[-30,102],[30,102],[18,114],[-18,114]],'#5b4230');
+  rect(-2,114,4,54,'#8a6d3b');circ(0,127,8,'#c98a3d');circ(0,141,7,'#c98a3d');circ(0,154,6,'#c98a3d');
+  tri(-4,159,4,159,0,173,'#8a6d3b');
+  arches(-82,12,3,21,11,23,win);arches(28,12,3,21,11,23,win);
+  rect(-9,0,18,32,'#5b4230');circ(0,32,9,'#5b4230');tree(-104,16,15);tree(104,16,15);break;
+ case 'kasepuhan':
+  rect(-92,0,184,34,'#f8f5ee');
+  for(let i=0;i<12;i++)rect(-90+i*16,34,9,7,'#efe8da');
+  for(let i=-4;i<=4;i++){ell(i*20,7,13,6,i%2?'#118ab2':'#48cae4');ell(i*20+10,14,11,5,i%2?'#023e8a':'#0096c7')}
+  rect(-86,0,44,42,'#fffaf0');tri(-92,42,-36,42,-64,62,'#8e5a36');
+  rect(42,0,44,42,'#fffaf0');tri(36,42,92,42,64,62,'#8e5a36');
+  rect(-26,0,52,58,'#fffaf0');
+  poly([[-40,58],[40,58],[28,72],[-28,72]],'#7c4a2d');rect(-22,72,44,10,'#fffaf0');
+  poly([[-32,82],[32,82],[21,95],[-21,95]],'#8e5a36');rect(-15,95,30,9,'#fffaf0');
+  poly([[-23,104],[23,104],[0,122]],'#7c4a2d');circ(0,126,5,'#ffb703');
+  rect(-11,0,22,38,'#4a2f1d');circ(0,38,11,'#4a2f1d');
+  for(let i=0;i<3;i++){ell(-76+i*17,6,11,5,i%2?'#48cae4':'#118ab2');ell(42+i*17,6,11,5,i%2?'#118ab2':'#48cae4');
+   ell(-68+i*17,12,9,4,'#023e8a');ell(50+i*17,12,9,4,'#0096c7')}break;
+ case 'sunyaragi':
+  ell(-50,24,54,34,'#a98a6d');ell(40,30,60,42,'#bfa07c');ell(0,52,48,38,'#cbb28a');
+  ell(-62,40,30,20,'#96795c');ell(58,52,32,22,'#a98a6d');
+  ell(-40,20,13,18,'#2b2118');ell(32,26,16,22,'#2b2118');ell(0,56,11,15,'#2b2118');ell(68,14,10,13,'#2b2118');
+  for(let i=0;i<5;i++)rect(-24+i*3,i*6,48-i*6,6,'#8a6d4f');
+  tree(-96,26,16);tree(98,30,18);break;
+ case 'teratai':
+  rect(-52,0,104,20,'#dbeafe');arches(-42,4,5,19,11,12,win);
+  poly([[-16,18],[16,18],[9,118],[-9,118]],'#e8ecf0');rect(-2.5,18,5,100,'#f472b6');
+  ell(0,120,36,10,'#cbd5e1');rect(-27,120,54,15,win);
+  tri(-36,135,-6,135,-31,169,'#f9a8d4');tri(36,135,6,135,31,169,'#f9a8d4');
+  tri(-15,135,15,135,0,179,'#ec4899');tri(-7,135,7,135,0,165,'#fbcfe8');
+  tree(-78,18,16);tree(78,18,16);break;
+ case 'tugujogja':
+  ell(0,6,60,12,'#cbd5e1');rect(-34,6,68,15,'#e2e8f0');
+  poly([[-13,21],[13,21],[8,128],[-8,128]],'#f8fafc');poly([[0,21],[13,21],[8,128],[0,128]],'#cbd5e1');
+  rect(-17,128,34,12,'#e2e8f0');tri(-9,140,9,140,0,163,'#ffb703');circ(0,147,6,'#fb8500');
+  tree(-76,24,20);tree(76,24,20);break;
+ case 'keratonsolo':
+  tree(-78,34,24);
+  rect(52,30,30,80,'#f1f5f9');tri(45,110,89,110,67,140,'#334155');
+  rect(62,86,10,16,win);rect(62,58,10,16,win);
+  rect(-94,0,188,36,'#dbeafe');rect(-94,32,188,6,'#1d4ed8');
+  rect(-28,0,56,54,'#eff6ff');
+  poly([[-44,54],[44,54],[31,69],[-31,69]],'#334155');rect(-24,69,48,10,'#eff6ff');
+  poly([[-34,79],[34,79],[22,92],[-22,92]],'#475569');rect(-16,92,32,9,'#eff6ff');
+  poly([[-24,101],[24,101],[0,120]],'#334155');circ(0,124,5,'#ffb703');
+  rect(-11,0,22,38,'#1e3a5f');circ(0,38,11,'#1e3a5f');break;
+ case 'lawangsewu':
+  rect(-96,0,192,58,'#f7f3e8');poly([[-100,58],[100,58],[78,78],[-78,78]],'#b3392e');
+  rect(-96,0,34,86,'#fffaf0');rect(62,0,34,86,'#fffaf0');
+  tri(-101,86,-57,86,-79,113,'#8e2f26');tri(57,86,101,86,79,113,'#8e2f26');
+  arches(-88,12,2,17,11,24,win);arches(-88,48,2,17,11,20,win);
+  arches(70,12,2,17,11,24,win);arches(70,48,2,17,11,20,win);
+  arches(-52,8,6,18,11,21,win);arches(-52,37,6,18,11,15,win);
+  rect(-9,0,18,30,'#5b3a24');circ(0,30,9,'#5b3a24');break;
+ case 'tugumalang':
+  rect(-92,0,184,52,'#f5efe0');poly([[-98,52],[98,52],[80,68],[-80,68]],'#7c4a2d');
+  rect(-18,52,36,34,'#faf5e8');tri(-24,86,24,86,0,110,'#6b4f35');
+  circ(0,72,9,'#ffffff');rect(-1.2,72,2.4,6.5,'#1f2937');
+  arches(-82,14,4,20,11,24,win);arches(26,14,4,20,11,24,win);
+  ell(0,5,42,9,'#cbd5e1');
+  poly([[-8,8],[8,8],[5,84],[-5,84]],'#dbeafe');poly([[0,8],[8,8],[5,84],[0,84]],'#93c5fd');
+  circ(0,93,9,'#ffb703');tri(-5,99,5,99,0,112,'#fb8500');
+  ell(-58,4,30,6,'#f472b6');ell(58,4,30,6,'#ef476f');break;
+ case 'tugupahlawan':
+  rect(-80,0,46,24,'#e8dcc3');tri(-84,24,-30,24,-57,40,'#8e5a36');
+  rect(34,0,46,24,'#e8dcc3');tri(30,24,84,24,57,40,'#8e5a36');
+  ell(0,6,64,12,'#d6c7a8');rect(-40,6,80,12,'#b8a67e');
+  poly([[-15,18],[15,18],[9,118],[4,150],[-4,150],[-9,118]],'#f1f5f9');
+  poly([[0,18],[15,18],[9,118],[4,150],[0,150]],'#cbd5e1');
+  rect(-2,26,3,112,'#94a3b8');
+  tri(-5,150,5,150,0,169,'#e63946');tree(-98,18,15);tree(98,18,15);break;
+ case 'gandrung':
+  rect(-30,0,60,26,'#94a3b8');rect(-39,26,78,8,'#64748b');
+  poly([[-24,34],[24,34],[10,86],[-10,86]],'#b91c1c');rect(-24,34,48,7,'#ffb703');
+  poly([[-12,86],[12,86],[20,52],[8,48]],'#f59e0b');
+  rect(-10,86,20,26,'#7f1d1d');
+  poly([[-10,107],[-39,93],[-35,86],[-9,97]],'#c98a5e');
+  poly([[10,107],[37,124],[41,117],[11,97]],'#c98a5e');
+  ell(31,103,15,6,'#f9a8d4');
+  ell(0,141,31,19,'#ffb703');ell(0,141,23,14,'#e63946');circ(0,141,7,'#fff3b0');
+  circ(0,122,11,'#c98a5e');ell(0,129,11,6,'#1f2937');
+  tree(-72,20,16);tree(72,20,16);break;
+ }
+ let label=prefix+lm.city+' • '+lm.name;
+ ctx.font='bold 13px Arial';ctx.textAlign='center';
+ let tw=label.length*7.4+22;
+ ctx.fillStyle='rgba(6,24,44,.8)';ctx.beginPath();
+ if(ctx.roundRect)ctx.roundRect(cx-tw/2,base+10,tw,24,12);else ctx.rect(cx-tw/2,base+10,tw,24);
+ ctx.fill();ctx.fillStyle='#ffffff';ctx.fillText(label,cx,base+26);
+}
 function draw(){
  let st=S?S.to:STATIONS[3],scene=st.scene,speed=S?S.speed:14,pos=S?S.pos:(Date.now()/90)%4000;
  let t={...TRAINS[selTrain],color:(typeof trainColor!=='undefined'&&trainColor)||TRAINS[selTrain].color},now=Date.now();
@@ -435,6 +571,10 @@ function draw(){
  if(scene=='mountain'||scene=='field'){for(let i=0;i<6;i++){let x=i*205-120-bend*(.4+i*.08),h=120+hash(i+7)*110;ctx.fillStyle=i%2?'#4e7d68':'#63917a';ctx.beginPath();ctx.moveTo(x,horizon+4);ctx.lineTo(x+130,horizon-h);ctx.lineTo(x+270,horizon+4);ctx.fill();ctx.fillStyle='#ffffffaa';ctx.beginPath();ctx.moveTo(x+112,horizon-h+26);ctx.lineTo(x+130,horizon-h);ctx.lineTo(x+150,horizon-h+26);ctx.lineTo(x+138,horizon-h+18);ctx.lineTo(x+128,horizon-h+28);ctx.fill()}}
  if(scene=='city'){for(let i=0;i<16;i++){let x=((i*92-pos*.55)%1400+1400)%1400-160,h=70+hash(i*3)*150;ctx.fillStyle=['#5b7186','#7d93a8','#c98a3d','#4a7fa5'][i%4];ctx.fillRect(x,horizon-h,64,h);ctx.fillStyle='#ffe98a';for(let j=0;j<10;j++)if(hash(i*20+j)>.35)ctx.fillRect(x+8+(j%3)*19,horizon-h+12+((j/3)|0)*30,10,14)}}
  if(scene=='coast'){ctx.fillStyle='#1d9fd1';ctx.fillRect(0,horizon-26,960,30);ctx.fillStyle='#ffffffbb';for(let i=0;i<26;i++)ctx.fillRect(((i*83-pos*1.4)%1100+1100)%1100,horizon-20+(i%3)*8,38,3)}
+ // v3.3 landmark kota: asal di awal leg, lalu tujuan membesar saat mendekat
+ if(S&&!S.done){if(pos<650)drawLandmark(S.from.name,'📍 ',1.08-pos/650*.38,bend,nightF);
+  else drawLandmark(S.to.name,'📍 Menuju ',.62+Math.min(1,(pos-650)/2200)*.52,bend,nightF)}
+ else drawLandmark(st.name,'📍 ',1,bend,nightF);
  // ground plane in perspective bands (rushing texture = speed)
  let groundCols=scene=='city'?['#8a9a5b','#7d8f52']:scene=='coast'?['#74bd55','#67ad4b']:['#69b84a','#5cab40'];
  for(let z=240;z>0;z-=8){let zz=z-(pos%8);if(zz<0)continue;let band=Math.floor((pos+z)/8)%2;quad(-90,90,0,zz,zz+8,groundCols[band]);
@@ -609,5 +749,5 @@ addEventListener('keyup',e=>{if(e.key=='ArrowUp'||e.key=='w')keys.gas=false;if(e
 async function dlApk(e){e.preventDefault();try{let r=await fetch('jelajah-rel-jawa.apk.b64.txt');if(!r.ok)throw 0;let b=atob((await r.text()).trim()),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);let u=URL.createObjectURL(new Blob([a],{type:'application/vnd.android.package-archive'})),l=document.createElement('a');l.href=u;l.download='jelajah-rel-jawa.apk';l.click()}catch(_){alert('APK tersedia di versi web Jelajah Rel Jawa.')}return false}
 if(location.protocol=='file:')$('apk').style.display='none';
 renderMenu();requestAnimationFrame(loop);
-window.__JRJ={CHARS,TRAINS,STATIONS,stopScore,limitAt,WEATHERS,LEGCLOCK,clockLabel,phaseLabel,WICON,TRAINCOLORS,setTrainColor};
+window.__JRJ={CHARS,TRAINS,STATIONS,LANDMARKS,drawLandmark,stopScore,limitAt,WEATHERS,LEGCLOCK,clockLabel,phaseLabel,WICON,TRAINCOLORS,setTrainColor};
 </script></body></html>
