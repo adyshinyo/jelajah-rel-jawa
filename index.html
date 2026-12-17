@@ -24,13 +24,13 @@ button:active{transform:scale(.96)}#start{width:100%;font-size:22px;background:#
 #apk{display:block;text-align:center;background:#06d6a0;color:#fff;text-decoration:none;font-weight:900;padding:14px;border-radius:14px;margin:12px 0}
 label{font-weight:700}.locked{opacity:.55}
 </style></head><body><div id="wrap">
-<h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D + musik robot 🤖! Simulasi & petualangan kereta api lintas Pulau Jawa — kereta detail, laju kencang, atur gas, rem, sinyal, berhenti tepat di peron!</div>
+<h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D + suara kereta api 🚂! Simulasi & petualangan kereta api lintas Pulau Jawa — kereta detail, laju kencang, atur gas, rem, sinyal, berhenti tepat di peron!</div>
 <canvas id="game" width="960" height="540"></canvas>
 <div id="hud"></div><div id="msg">Pilih karakter & kereta, lalu berangkat!</div>
 <div id="controls"><button id="brake">🛑 REM<br><small>↓ / S</small></button><button id="horn">📯 KLAKSON<br><small>Spasi</small></button><button id="cam">🎥 KAMERA<br><small>C</small></button><button id="gas">⚡ GAS<br><small>↑ / W</small></button></div>
 <div id="celebrate"><img id="celImg"><h2 id="celText"></h2><button id="nextBtn">Lanjut Stasiun Berikutnya ▶</button></div>
 <div class="panel"><h2>👨‍👩‍👦‍👦 Pilih Karakter</h2><div class="grid" id="chars"></div>
-<p><label><input type="checkbox" id="multi"> Multiplayer lokal: ganti pemain tiap stasiun</label> &nbsp; <label><input type="checkbox" id="sound" checked> Musik robot 🤖 & efek suara</label></p></div>
+<p><label><input type="checkbox" id="multi"> Multiplayer lokal: ganti pemain tiap stasiun</label> &nbsp; <label><input type="checkbox" id="sound" checked> Suara kereta api 🚂 (tek-tek rel, klakson, rem)</label></p></div>
 <div class="panel"><h2>🚆 Pilih Kereta</h2><div class="grid" id="trains"></div><p id="points"></p></div>
 <div class="panel"><h2>🗺️ Peta Rute Jawa</h2><div id="map"></div></div>
 <button id="start">▶ BERANGKAT DARI GAMBIR</button>
@@ -65,7 +65,7 @@ const STATIONS=[
 {name:'Surabaya Gubeng',region:'Jawa Timur Urban',scene:'city',x:90,y:38,scale:[0,2,4,7,11],tempo:124,wave:'square'},
 {name:'Banyuwangi',region:'Ujung Timur Jawa',scene:'coast',x:97,y:58,scale:[0,3,5,7,10],tempo:106,wave:'sine'}];
 let selChar=1,selTrain=0,leg=0,total=+localStorage.getItem('jrjPoints')||0;
-let S=null,keys={},audio=null,musicTimer=null,noteI=0;
+let S=null,keys={},audio=null,trainTimer=null;
 if(!CanvasRenderingContext2D.prototype.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h)};
 const $=id=>document.getElementById(id),cv=$('game'),ctx=cv.getContext('2d');
 function stopScore(err){return Math.max(0,Math.round(1000-err*8))}
@@ -77,95 +77,82 @@ function renderMenu(){
  $('map').innerHTML='<svg width="100%" height="150" style="position:absolute;inset:0"><polyline fill="none" stroke="#e63946" stroke-width="5" stroke-dasharray="9 7" points="'+STATIONS.map(s=>s.x*9+','+s.y*1.5).join(' ')+'"/></svg>'+STATIONS.map((s,i)=>`<div class="dot ${i<leg?'done':i==leg?'now':''}" style="left:${s.x}%;top:${s.y}%"><i></i>${s.name}</div>`).join('');
 }
 function pickTrain(i){if(total>=TRAINS[i].cost){selTrain=i;renderMenu()}else $('msg').textContent='🔒 Kereta itu butuh '+TRAINS[i].cost+' poin.'}
-// ===== ROBOT SYNTH soundtrack: vocoder + saw bass + arpeggio + drum elektronik =====
-// Musik pengiring gaya robot/synthwave: bass sawtooth berdistorsi ringan, arpeggio
-// square, lead meluncur (portamento) seperti suara robot, pad vocoder formant,
-// kick/hat/snare elektronik, gema delay, dan bunyi rel "tek-tek" ikut kecepatan.
-// Skala & tempo tetap adaptif per wilayah stasiun; lapisan musik makin ramai saat ngebut.
-let master=null,musicBus=null,echoSend=null,noiseBuf=null,nextStepTime=0,stepI=0;
-const BASS_PAT=[0,-1,0,-1,12,-1,0,-1,0,-1,0,-1,12,-1,10,-1]; // pola bass 16 langkah
-const ARP_PAT=[0,2,4,2,3,2,4,5,0,2,4,2,3,4,5,4];            // indeks skala arpeggio
-const LEAD_PAT=[4,-1,-1,3,-1,2,-1,-1,4,-1,5,-1,4,-1,3,-1];   // motif lead robot
-const ROOT_PROG=[0,0,3,2];                                    // progresi root per bar
+// ===== SUARA KERETA API SAJA: tanpa musik pengiring =====
+// Hanya bunyi kereta sungguhan: tek-tek sambungan rel yang makin rapat saat
+// kencang, gemuruh roda & rel, desis angin saat ngebut, dengung mesin diesel
+// ikut throttle, derit rem saat pengereman keras, lonceng perlintasan,
+// klakson suling, dan desis rem udara saat tiba di stasiun.
+let master=null,trainBus=null,noiseBuf=null;
+let rumbleGain=null,windGain=null,engineOsc=null,engineGain=null,squealOsc=null,squealGain=null;
+let nextClickTime=0,nextBellTime=0;
 function ensureAudio(){if(audio||!$('sound').checked)return;audio=new(window.AudioContext||window.webkitAudioContext)();
  master=audio.createDynamicsCompressor();master.threshold.value=-14;master.connect(audio.destination);
- musicBus=audio.createGain();musicBus.gain.value=.9;musicBus.connect(master);
- let delay=audio.createDelay(1);delay.delayTime.value=.28;let fb=audio.createGain();fb.gain.value=.34;
- let wet=audio.createGain();wet.gain.value=.22;echoSend=audio.createGain();echoSend.gain.value=1;
- echoSend.connect(delay);delay.connect(fb);fb.connect(delay);delay.connect(wet);wet.connect(musicBus);
- noiseBuf=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);let d=noiseBuf.getChannelData(0);
- for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
- startMusic()}
+ trainBus=audio.createGain();trainBus.gain.value=.95;trainBus.connect(master);
+ noiseBuf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate);let d=noiseBuf.getChannelData(0),last=0;
+ for(let i=0;i<d.length;i++){let w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2} // noise cokelat lembut buat gemuruh
+ startLoops();startTrainSounds()}
+function loopNoise(type,freq,q){let src=audio.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+ let fl=audio.createBiquadFilter();fl.type=type;fl.frequency.value=freq;fl.Q.value=q;
+ let v=audio.createGain();v.gain.value=0;src.connect(fl);fl.connect(v);v.connect(trainBus);src.start();return v}
+function startLoops(){
+ rumbleGain=loopNoise('lowpass',170,.6);   // gemuruh roda di atas rel
+ windGain=loopNoise('bandpass',720,.45);   // desis angin
+ engineOsc=audio.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=48;
+ let ef=audio.createBiquadFilter();ef.type='lowpass';ef.frequency.value=300;
+ engineGain=audio.createGain();engineGain.gain.value=0;
+ engineOsc.connect(ef);ef.connect(engineGain);engineGain.connect(trainBus);engineOsc.start();
+ squealOsc=audio.createOscillator();squealOsc.type='sine';squealOsc.frequency.value=2900;
+ squealGain=audio.createGain();squealGain.gain.value=0;
+ squealOsc.connect(squealGain);squealGain.connect(trainBus);squealOsc.start()}
 function tone(f,d=.18,type='sine',g=.06,when=0){if(!audio||!$('sound').checked)return;let t=audio.currentTime+when,o=audio.createOscillator(),v=audio.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v);v.connect(master||audio.destination);o.start(t);o.stop(t+d)}
-function distCurve(){let c=new Float32Array(128);for(let i=0;i<128;i++){let x=i/64-1;c[i]=Math.tanh(2.2*x)}return c}
-const DIST=distCurve();
-function robotNote(f,t,d,type,g,cutoff,glideFrom){ // nada synth robot: 2 osilator detune + filter sweep + distorsi
- let v=audio.createGain(),fl=audio.createBiquadFilter(),ws=audio.createWaveShaper();ws.curve=DIST;
- fl.type='lowpass';fl.Q.value=7;fl.frequency.setValueAtTime(cutoff,t);fl.frequency.exponentialRampToValueAtTime(Math.max(220,cutoff*.28),t+d);
- v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.012);v.gain.exponentialRampToValueAtTime(.001,t+d);
- [0,7].forEach(det=>{let o=audio.createOscillator();o.type=type;o.detune.value=det;
-  if(glideFrom){o.frequency.setValueAtTime(glideFrom,t);o.frequency.exponentialRampToValueAtTime(f,t+d*.55)}else o.frequency.value=f;
-  o.connect(ws);o.start(t);o.stop(t+d+.03)});
- ws.connect(fl);fl.connect(v);v.connect(musicBus);if(echoSend)v.connect(echoSend)}
-function fmBell(f,t,d,g){ // lonceng metalik FM khas robot
- let car=audio.createOscillator(),mod=audio.createOscillator(),mg=audio.createGain(),v=audio.createGain();
- car.frequency.value=f;mod.frequency.value=f*3.01;mg.gain.setValueAtTime(f*1.6,t);mg.gain.exponentialRampToValueAtTime(1,t+d);
- v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);
- mod.connect(mg);mg.connect(car.frequency);car.connect(v);v.connect(musicBus);if(echoSend)v.connect(echoSend);
- car.start(t);mod.start(t);car.stop(t+d+.03);mod.stop(t+d+.03)}
-function vocoderPad(freqs,t,d,g){ // pad "suara robot": saw lewat filter formant yang menyapu
- freqs.forEach(f=>{let o=audio.createOscillator();o.type='sawtooth';o.frequency.value=f;
-  let v=audio.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.09);
-  v.gain.setValueAtTime(g,t+d-.12);v.gain.linearRampToValueAtTime(0,t+d);
-  [520,1150,2500].forEach((fc,i)=>{let bp=audio.createBiquadFilter();bp.type='bandpass';bp.Q.value=6;
-   bp.frequency.setValueAtTime(fc*.72,t);bp.frequency.linearRampToValueAtTime(fc*1.35,t+d*.5);bp.frequency.linearRampToValueAtTime(fc*.85,t+d);
-   let bg=audio.createGain();bg.gain.value=[1,.55,.3][i];o.connect(bp);bp.connect(bg);bg.connect(v)});
-  v.connect(musicBus);o.start(t);o.stop(t+d+.03)})}
-function drum(kind,t,g){ // drum elektronik: kick / hat / snare dari osilator + noise
- if(kind=='kick'){let o=audio.createOscillator(),v=audio.createGain();o.type='sine';
-  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);
-  v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.2);
-  o.connect(v);v.connect(musicBus);o.start(t);o.stop(t+.22);return}
- let src=audio.createBufferSource();src.buffer=noiseBuf;let fl=audio.createBiquadFilter(),v=audio.createGain();
- if(kind=='hat'){fl.type='highpass';fl.frequency.value=7500}else{fl.type='bandpass';fl.frequency.value=1900;fl.Q.value=.8}
- let d=kind=='hat'?.05:.16;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);
- src.connect(fl);fl.connect(v);v.connect(musicBus);src.start(t);src.stop(t+d+.02)}
-function railClick(t,g){ // bunyi rel tek-tek metalik
- let src=audio.createBufferSource();src.buffer=noiseBuf;let fl=audio.createBiquadFilter(),v=audio.createGain();
- fl.type='bandpass';fl.frequency.value=3200;fl.Q.value=9;
- v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.045);
- src.connect(fl);fl.connect(v);v.connect(musicBus);src.start(t);src.stop(t+.06)}
-function scheduleStep(step,t){ // satu langkah 16th sequencer robot
- let st=STATIONS[Math.min(leg+1,STATIONS.length-1)],speed=S?S.speed:0;
- let bar=Math.floor(step/16)%4,s16=step%16,rootSemi=st.scale[ROOT_PROG[bar]%st.scale.length];
- let hz=semi=>110*Math.pow(2,semi/12); // root A2
- let inten=speed>105?3:speed>65?2:speed>25?1:0; // lapisan musik naik saat ngebut
- if(BASS_PAT[s16]>=0)robotNote(hz(rootSemi+BASS_PAT[s16]),t,.24,'sawtooth',.16,900+speed*9);
- if(s16%4==0)drum('kick',t,.5);
- if(inten>=1&&s16%4==2)drum('snare',t,.16);
- if(inten>=1&&s16%2==0)drum('hat',t,s16%4==0?.05:.09);
- if(inten>=2&&s16%2==1)drum('hat',t,.045);
- let arpSemi=rootSemi+12+st.scale[ARP_PAT[s16]%st.scale.length];
- robotNote(hz(arpSemi),t,.16,'square',inten>=1?.055:.04,2600+speed*14);
- if(inten>=2&&s16%8==6)fmBell(hz(arpSemi+12),t,.4,.05);
- if(inten>=2&&LEAD_PAT[s16]>=0){let lf=hz(rootSemi+24+st.scale[LEAD_PAT[s16]%st.scale.length]);
-  robotNote(lf,t,.34,'sawtooth',.07,3400,lf*.94)} // lead meluncur seperti suara robot
- if(s16==0)vocoderPad([0,2,4].map(i=>hz(rootSemi+12+st.scale[i%st.scale.length])),t,1.7,inten>=3?.05:.032);
- if(speed>12&&s16%4==0){railClick(t,.10);railClick(t+.09,.07)} // tek-tek rel ikut jalan
-}
-function startMusic(){clearInterval(musicTimer);if(!audio)return;nextStepTime=audio.currentTime+.06;stepI=0;
- musicTimer=setInterval(()=>{if(!audio||!$('sound').checked||!S||S.done){nextStepTime=audio?audio.currentTime+.06:0;return}
-  let st=STATIONS[Math.min(leg+1,STATIONS.length-1)];
-  let tempo=st.tempo+Math.min(22,(S?S.speed:0)*.16); // tempo wilayah + dorongan kecepatan
-  let stepDur=60/tempo/4;
-  while(nextStepTime<audio.currentTime+.14){scheduleStep(stepI,nextStepTime);stepI++;nextStepTime+=stepDur}},40)}
-function horn(){ensureAudio();tone(370,.55,'sawtooth',.09);tone(466,.55,'sawtooth',.07);if(S&&S.pos>1180&&S.pos<1450&&!S.horned){S.horned=true;S.score+=150;$('msg').textContent='📯 Klakson perlintasan tepat! +150'}}
+function railClick(t,g,freq){ // tek-tek roda melewati sambungan rel
+ let src=audio.createBufferSource();src.buffer=noiseBuf;src.playbackRate.value=2.6;
+ let fl=audio.createBiquadFilter(),v=audio.createGain();
+ fl.type='bandpass';fl.frequency.value=freq||2500;fl.Q.value=7;
+ v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.05);
+ src.connect(fl);fl.connect(v);v.connect(trainBus);src.start(t,Math.random());src.stop(t+.07)}
+function crossingBell(t){ // lonceng perlintasan / stasiun: ding!
+ [1568,2349].forEach((f,i)=>{let o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=f;
+  let g=i?.018:.055;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+.42);
+  o.connect(v);v.connect(trainBus);o.start(t);o.stop(t+.45)})}
+function brakeHiss(dur,g){ // desis rem udara: pssshhh
+ if(!audio||!$('sound').checked)return;let t=audio.currentTime;
+ let src=audio.createBufferSource();src.buffer=noiseBuf;src.playbackRate.value=3.4;
+ let fl=audio.createBiquadFilter(),v=audio.createGain();fl.type='highpass';fl.frequency.value=2400;
+ v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g||.12,t+.07);
+ v.gain.exponentialRampToValueAtTime(.001,t+(dur||.9));
+ src.connect(fl);fl.connect(v);v.connect(trainBus);src.start(t,Math.random());src.stop(t+(dur||.9)+.05)}
+function ticketClick(){if(audio&&$('sound').checked)railClick(audio.currentTime,.13,4300)} // klik pelubang tiket kondektur
+function arrivalSounds(){if(!audio||!$('sound').checked)return;brakeHiss(1.15,.15);
+ let t=audio.currentTime;crossingBell(t+.2);crossingBell(t+.75)} // desis rem + lonceng stasiun
+function startTrainSounds(){clearInterval(trainTimer);if(!audio)return;
+ nextClickTime=audio.currentTime+.1;nextBellTime=0;
+ trainTimer=setInterval(()=>{if(!audio)return;let t=audio.currentTime;
+  let on=$('sound').checked&&S&&!S.done,speed=on?S.speed:0,thr=on?S.throttle:0;
+  rumbleGain.gain.setTargetAtTime(on?Math.min(.36,.035+speed*.0023):0,t,.12);
+  windGain.gain.setTargetAtTime(on&&speed>35?Math.min(.17,(speed-35)*.0016):0,t,.2);
+  engineGain.gain.setTargetAtTime(on?.03+Math.max(0,thr)*.011:0,t,.15);
+  engineOsc.frequency.setTargetAtTime(46+Math.max(0,thr)*7+speed*.12,t,.2);
+  squealGain.gain.setTargetAtTime(on&&thr<-1.4&&speed>25?.015:0,t,.08); // derit rem
+  squealOsc.frequency.setTargetAtTime(2600+speed*4,t,.1);
+  if(!on){nextClickTime=t+.1;return}
+  if(speed>4){let period=Math.max(.16,42/speed); // sambungan rel makin rapat saat kencang
+   if(nextClickTime<t)nextClickTime=t+.02;
+   while(nextClickTime<t+.16){let g=Math.min(.23,.06+speed*.0012);
+    railClick(nextClickTime,g,2400);railClick(nextClickTime+.085,g*.75,2950); // tek-tek sepasang bogie
+    nextClickTime+=period}}
+  else nextClickTime=t+.1;
+  if(S.pos>1080&&S.pos<1500&&speed>3){ // lonceng perlintasan berbunyi
+   if(nextBellTime<t)nextBellTime=t+.02;
+   while(nextBellTime<t+.16){crossingBell(nextBellTime);nextBellTime+=.55}}
+ },40)}
+function horn(){ensureAudio();[311,370,466].forEach(f=>tone(f,.7,'sawtooth',.055));if(S&&S.pos>1180&&S.pos<1450&&!S.horned){S.horned=true;S.score+=150;$('msg').textContent='📯 Klakson perlintasan tepat! +150'}}
 function startLeg(){
  ensureAudio();if(audio&&audio.state=='suspended')audio.resume();
  let from=STATIONS[leg],to=STATIONS[leg+1];if(!to){$('msg').textContent='🏆 Seluruh Jawa selesai! Total poin '+total;return}
  S={pos:0,speed:0,throttle:0,comfort:100,energy:100,score:0,tickets:0,time:0,target:78,done:false,horned:false,rain:leg%3==2,signal:leg%2?'yellow':'green',collected:new Set(),from,to};
  $('hud').style.display='flex';$('controls').style.display='flex';$('celebrate').style.display='none';
- $('msg').textContent=`${CHARS[selChar].name} berangkat: ${from.name} → ${to.name} • Musik robot ${to.region}`;
+ $('msg').textContent=`${CHARS[selChar].name} berangkat: ${from.name} → ${to.name} • Dengarkan tek-tek relnya!`;
  window.scrollTo({top:0,behavior:'smooth'});
 }
 function finish(overshoot){
@@ -176,7 +163,7 @@ function finish(overshoot){
  $('celImg').src=AV[CHARS[selChar].id];
  $('celText').innerHTML=`🎉 Tiba di Stasiun ${S.to.name}!<br><small>${overshoot?'Kelewatan peron!':'Jarak berhenti '+Math.round(err)+' m dari titik ideal'} • Skor leg ${gained} • 🎫 ${S.tickets} • Kenyamanan ${Math.round(S.comfort)}%</small>`;
  $('celebrate').style.display='block';$('controls').style.display='none';
- [523,659,784,1046].forEach((f,i)=>tone(f,.35,'triangle',.08,i*.13));
+ arrivalSounds();
  leg++;if($('multi').checked)selChar=(selChar+1)%4;renderMenu();
  $('nextBtn').textContent=leg>=STATIONS.length-1?'🏆 Selesai Jelajah Jawa':'Lanjut: '+STATIONS[leg].name+' → '+STATIONS[leg+1].name+' ('+CHARS[selChar].name+') ▶';
 }
@@ -189,7 +176,7 @@ function step(dt){
  let lim=Math.min(limitAt(S.pos),S.signal=='red'&&S.pos>1750&&S.pos<2050?30:999);
  if(S.speed>lim+8){S.comfort=Math.max(0,S.comfort-dt*7/c.comfort);if(Math.random()<dt*2)$('msg').textContent='⚠️ Terlalu kencang! Batas '+lim+' km/j — penumpang goyang!'}
  if(S.throttle<-2&&S.speed>50)S.comfort=Math.max(0,S.comfort-dt*4/c.comfort);
- [450,950,1400,2000,2450].forEach((p,i)=>{if(S.pos>p&&!S.collected.has(i)){S.collected.add(i);S.tickets++;S.score+=100*c.ticket;tone(880,.15,'sine',.07);$('msg').textContent='🎫 Tiket terkumpul! +'+(100*c.ticket)}});
+ [450,950,1400,2000,2450].forEach((p,i)=>{if(S.pos>p&&!S.collected.has(i)){S.collected.add(i);S.tickets++;S.score+=100*c.ticket;ticketClick();$('msg').textContent='🎫 Tiket terkumpul! +'+(100*c.ticket)}});
  if(S.pos>2850&&S.speed<1)finish(false);
  if(S.pos>3150)finish(true);
  $('hud').innerHTML=[`👤 ${c.name}`,`🚉 ${S.from.name} → ${S.to.name}`,`🏎️ ${Math.round(S.speed)} km/j`,`🎚️ Throttle ${S.throttle.toFixed(1)}`,`📏 ${Math.max(0,Math.round(2850-S.pos))} m lagi`,`😊 ${Math.round(S.comfort)}%`,`🔋 ${Math.round(S.energy)}%`,`🎫 ${S.tickets}`,`⏱️ ${Math.round(S.time)}/${S.target}s`,`⭐ ${S.score}`].map(x=>`<span class="chip">${x}</span>`).join('');
