@@ -25,10 +25,31 @@ button:active{transform:scale(.96)}#start{width:100%;font-size:22px;background:#
 @keyframes bounce{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-24px) rotate(3deg)}}
 #apk{display:block;text-align:center;background:#06d6a0;color:#fff;text-decoration:none;font-weight:900;padding:14px;border-radius:14px;margin:12px 0}
 label{font-weight:700}.locked{opacity:.55}
+
+/* v2.7: menu landscape HP — tombol BERANGKAT selalu terlihat, layar bisa di-scroll */
+canvas#game{touch-action:pan-y}
+@media (orientation:landscape) and (max-height:640px){
+ body{padding-bottom:78px}
+ #wrap{padding:4px 8px}
+ h1{font-size:23px;margin:0}
+ .sub{font-size:11px;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ canvas#game{width:min(100%,calc(52dvh*16/9));margin:auto}
+ #msg{font-size:15px;min-height:20px;margin:4px}
+ .panel{padding:7px;margin:6px 0}.panel h2{font-size:16px;margin:2px 0 6px}
+ .grid{grid-template-columns:repeat(4,1fr);gap:6px}
+ #trains{grid-template-columns:repeat(3,1fr)}
+ .card{padding:5px}.card img{width:50px;height:50px}.card b{font-size:14px}.card small{font-size:10.5px;line-height:1.25}.train{font-size:23px}
+ #map{height:104px}
+ #hud{margin:4px 0}.chip{padding:5px 8px;font-size:13px}
+ #controls{margin:5px 0}#controls button{font-size:16px;padding:11px 4px}
+ #start{position:fixed;left:8px;right:8px;bottom:8px;width:auto;z-index:60;font-size:21px;padding:15px;box-shadow:0 6px 22px #000c;border:3px solid #fff}
+ body.playing{padding-bottom:0}
+ body.playing #start{display:none}
+}
 </style></head><body><div id="rotate">📱↔️<br>Putar HP jadi LANDSCAPE (horizontal) ya bos!<br><small>Game ini khusus layar horizontal biar keretanya lega 🚂</small></div><div id="wrap">
 <h1>🚂 Jelajah Rel Jawa</h1><div class="sub">Tampilan 3D+efek 🌅 siang–senja–malam, hujan & kabut, orang-orang di pinggir rel + soundtrack seru 🎵 & suara kereta api 🚂! Khusus HP landscape — atur gas, rem, sinyal, berhenti tepat di peron!</div>
 <canvas id="game" width="960" height="540"></canvas>
-<div id="hud"></div><div id="msg">Pilih karakter & kereta, lalu berangkat!</div>
+<div id="hud"></div><div id="msg">Pilih karakter & kereta (geser layar ke bawah), lalu tekan BERANGKAT di bawah! 👇</div>
 <div id="controls"><button id="brake">🛑 REM<br><small>↓ / S</small></button><button id="horn">📯 KLAKSON<br><small>Spasi</small></button><button id="cam">🎥 KAMERA<br><small>C</small></button><button id="fx">🌦️ CUACA<br><small>T</small></button><button id="gas">⚡ GAS<br><small>↑ / W</small></button></div>
 <div id="celebrate"><img id="celImg"><h2 id="celText"></h2><button id="nextBtn">Lanjut Stasiun Berikutnya ▶</button></div>
 <div class="panel"><h2>👨‍👩‍👦‍👦 Pilih Karakter</h2><div class="grid" id="chars"></div>
@@ -250,7 +271,7 @@ function startLeg(){
  ensureAudio();if(audio&&audio.state=='suspended')audio.resume();
  let from=STATIONS[leg],to=STATIONS[leg+1];if(!to){$('msg').textContent='🏆 Seluruh Jawa selesai! Total poin '+total;return}
  let weather=WEATHERS[leg%WEATHERS.length];S={pos:0,speed:0,throttle:0,comfort:100,energy:100,score:0,tickets:0,time:0,target:78,done:false,horned:false,weather,rain:weather=='hujan',clock:LEGCLOCK[leg%LEGCLOCK.length],signal:leg%2?'yellow':'green',collected:new Set(),from,to};
- $('hud').style.display='flex';$('controls').style.display='flex';$('celebrate').style.display='none';
+ document.body.classList.add('playing');$('hud').style.display='flex';$('controls').style.display='flex';$('celebrate').style.display='none';
  $('msg').textContent=`${CHARS[selChar].name} berangkat: ${from.name} → ${to.name} • ${phaseLabel(S.clock)} ${clockLabel(S.clock)} • ${WICON[S.weather]}`;
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -261,7 +282,7 @@ function finish(overshoot){
  total+=gained;localStorage.setItem('jrjPoints',total);
  $('celImg').src=AV[CHARS[selChar].id];
  $('celText').innerHTML=`🎉 Tiba di Stasiun ${S.to.name}!<br><small>${overshoot?'Kelewatan peron!':'Jarak berhenti '+Math.round(err)+' m dari titik ideal'} • Skor leg ${gained} • 🎫 ${S.tickets} • Kenyamanan ${Math.round(S.comfort)}%</small>`;
- $('celebrate').style.display='block';$('controls').style.display='none';
+ document.body.classList.remove('playing');$('celebrate').style.display='block';$('controls').style.display='none';
  arrivalSounds();
  leg++;if($('multi').checked)selChar=(selChar+1)%4;renderMenu();
  $('nextBtn').textContent=leg>=STATIONS.length-1?'🏆 Selesai Jelajah Jawa':'Lanjut: '+STATIONS[leg].name+' → '+STATIONS[leg+1].name+' ('+CHARS[selChar].name+') ▶';
