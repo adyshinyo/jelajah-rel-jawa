@@ -27,7 +27,13 @@ Android APK wrapper — no build step, no paid assets, works offline.
 - 7 distinct trains: KRL commuter, classic diesel, steam Heritage locomotive with
   animated steam, aero diesel, bullet, panorama dome, express
 - 4 character profiles with descriptions and bonuses; local multiplayer turns
-- Day–dusk–night cycle, rain/fog, trackside warung, farmers, children, motorbikes
+- Day–dusk–night cycle with weather changing per segment (clear/cloudy/rain/fog,
+  rainbow after rain), trackside warung, farmers, children, motorbikes
+- v4.2 detailing: spinning spoked bogie wheels, loco numbers & coach lettering,
+  gangway bellows, opening doors at stations, platform canopy/yellow safety line/
+  benches/station clock/timetable board/kiosk, living passengers (walking with
+  suitcases, sitting, on phones, vendor with speech bubble, conductor with flag,
+  boarding/alighting), station announcement banner
 - Generated rock soundtrack plus train sounds (rail clicks, horn, brakes, crossing bell)
 - Photo-upload train skins, POV orbit + zoom, downloadable PNG screenshots
 
