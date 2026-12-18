@@ -66,3 +66,9 @@ recordings or paid assets are used.
 
 ## License
 MIT — see `LICENSE`.
+
+## v4.3 (18 Des 2026)
+- Alur jelas: START → MAIN → AKHIR → SKOR besar → MAIN LAGI reset bersih pemain berikutnya.
+- Mode Tantangan Waktu (60 detik, target skor 1.500) & Mode Malam lampu kereta.
+- Stasiun baru Tegal (Monumen Bahari) & Kediri (Simpang Lima Gumul) — total 14 stasiun.
+- Koleksi stiker stasiun, mini-game ketuk penumpang naik (+50), pengumuman stasiun & selebrasi suara karakter.
