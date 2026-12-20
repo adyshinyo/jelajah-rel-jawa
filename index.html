@@ -238,22 +238,24 @@ body.playing #controls{position:fixed;inset:0;left:0;right:0;bottom:0;margin:0;p
 body.playing #controls button{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom));pointer-events:auto;flex:none;opacity:.88;backdrop-filter:blur(3px);border:2px solid rgba(255,255,255,.65);box-shadow:0 4px 14px #0006}
 body.playing #brake{left:10px;width:96px;height:56px;border-radius:999px;font-size:16px;padding:0}
 body.playing #gas{right:10px;width:96px;height:56px;border-radius:999px;font-size:16px;padding:0}
-body.playing #horn,body.playing #cam,body.playing #fx{width:72px;height:50px;border-radius:16px;font-size:10px;line-height:1.2;padding:2px 0;white-space:normal;overflow:hidden}
-body.playing #horn{left:50%;transform:translateX(-112px);font-size:9px;letter-spacing:-.4px}
-body.playing #cam{left:50%;transform:translateX(-36px)}
-body.playing #fx{left:50%;transform:translateX(40px)}
+/* v4.4.1 label KLAKSON/KAMERA/CUACA jelas terbaca: gelap transparan, huruf tebal kontras, tidak kepotong */
+body.playing #horn,body.playing #cam,body.playing #fx{width:84px;height:56px;border-radius:16px;font-size:11.5px;font-weight:900;line-height:1.15;padding:3px 0;white-space:normal;overflow:hidden;color:#fff;text-shadow:0 1px 3px #000,0 0 6px #0009;letter-spacing:0}
+body.playing #horn{background:rgba(3,105,161,.78)}body.playing #cam{background:rgba(88,28,135,.78)}body.playing #fx{background:rgba(194,65,12,.78)}
+body.playing #horn{left:50%;transform:translateX(-130px)}
+body.playing #cam{left:50%;transform:translateX(-42px)}
+body.playing #fx{left:50%;transform:translateX(46px)}
 body.playing #controls button small{display:none}
 body.playing #controls button:active{transform:scale(.94)}
-body.playing #horn:active{transform:translateX(-112px) scale(.94)}
-body.playing #cam:active{transform:translateX(-36px) scale(.94)}
-body.playing #fx:active{transform:translateX(40px) scale(.94)}
+body.playing #horn:active{transform:translateX(-130px) scale(.94)}
+body.playing #cam:active{transform:translateX(-42px) scale(.94)}
+body.playing #fx:active{transform:translateX(46px) scale(.94)}
 #camToast{bottom:calc(64px + env(safe-area-inset-bottom))}
 body.playing #msg{bottom:calc(88px + env(safe-area-inset-bottom))!important}
 @media (orientation:landscape) and (max-height:640px){
  body.playing #brake,body.playing #gas{width:88px;height:50px;font-size:15px}
- body.playing #horn,body.playing #cam,body.playing #fx{width:72px;height:46px;font-size:8.5px;letter-spacing:-.3px}
- body.playing #horn{transform:translateX(-112px)}body.playing #cam{transform:translateX(-36px)}body.playing #fx{transform:translateX(40px)}
- body.playing #horn:active{transform:translateX(-112px) scale(.94)}body.playing #cam:active{transform:translateX(-36px) scale(.94)}body.playing #fx:active{transform:translateX(40px) scale(.94)}
+ body.playing #horn,body.playing #cam,body.playing #fx{width:84px;height:52px;font-size:11px}
+ body.playing #horn{transform:translateX(-130px)}body.playing #cam{transform:translateX(-42px)}body.playing #fx{transform:translateX(46px)}
+ body.playing #horn:active{transform:translateX(-130px) scale(.94)}body.playing #cam:active{transform:translateX(-42px) scale(.94)}body.playing #fx:active{transform:translateX(46px) scale(.94)}
  #camToast{bottom:calc(58px + env(safe-area-inset-bottom))}
  body.playing #msg{bottom:calc(80px + env(safe-area-inset-bottom))!important}
 }
